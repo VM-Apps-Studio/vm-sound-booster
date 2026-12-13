@@ -1,5 +1,6 @@
 package com.kaushal.vmsoundbooster.ui
 
+import android.content.res.ColorStateList
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -24,6 +25,7 @@ class EqPage(private val a: MainActivity) : MainActivity.Page {
     private var info: EqInfo? = null
     private val sliders = mutableListOf<VerticalSlider>()
     private val dbLabels = mutableListOf<TextView>()
+    private var presetChips: ChipGroup? = null
     private var bassSlider: Slider? = null
     private var bassLabel: TextView? = null
     private var offNote: TextView? = null
@@ -64,7 +66,10 @@ class EqPage(private val a: MainActivity) : MainActivity.Page {
                     label = c.getString(R.string.cd_band_fmt, freq)
                     onChange = { v, fromUser ->
                         db.text = BoostMath.formatDb(v)
-                        if (fromUser) BoostController.setEq(sliders.map { it.value }, persist = false)
+                        if (fromUser) {
+                            presetChips?.clearCheck()
+                            BoostController.setEq(sliders.map { it.value }, persist = false)
+                        }
                     }
                     onStopTracking = { BoostController.commitSettings() }
                 }
@@ -76,23 +81,46 @@ class EqPage(private val a: MainActivity) : MainActivity.Page {
             }
             ec.addView(bands, lp(top = c.dp(8)))
             ec.addView(c.button(c.getString(R.string.btn_reset_eq), BtnStyle.OUTLINED) {
+                presetChips?.clearCheck()
                 BoostController.setEq(List(i.bandCount) { 0 })
             }, lp(top = c.dp(8)))
             if (i.presetNames.isNotEmpty()) {
                 ec.addView(c.text(c.getString(R.string.eq_device_presets)), lp(top = c.dp(12)))
-                val chips = ChipGroup(c)
+                val chips = ChipGroup(c).apply { isSingleSelection = true }
+                val chipBg = ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                    intArrayOf(c.color(com.google.android.material.R.attr.colorPrimary), c.color(com.google.android.material.R.attr.colorSurfaceVariant))
+                )
+                val chipFg = ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                    intArrayOf(c.color(com.google.android.material.R.attr.colorOnPrimary), c.color(com.google.android.material.R.attr.colorOnSurface))
+                )
                 i.presetNames.forEachIndexed { idx, name ->
                     chips.addView(Chip(c).apply {
-                        text = name; minHeight = c.dp(48)
+                        id = View.generateViewId()
+                        text = name
+                        minHeight = c.dp(48)
+                        isCheckable = true
+                        isCheckedIconVisible = true
+                        checkedIconTint = ColorStateList.valueOf(c.color(com.google.android.material.R.attr.colorOnPrimary))
+                        chipBackgroundColor = chipBg
+                        setTextColor(chipFg)
+                        chipStrokeWidth = c.dp(1).toFloat()
+                        chipStrokeColor = ColorStateList.valueOf(c.color(com.google.android.material.R.attr.colorOutline))
                         onClickOnce {
+                            isChecked = true
                             a.lifecycleScope.launch {
                                 val levels = withContext(Dispatchers.Default) { AudioEngine.devicePresetLevels(a, idx) }
                                 if (levels != null) BoostController.setEq(levels)
-                                else a.info(a.getString(R.string.eq_title), a.getString(R.string.eq_preset_failed))
+                                else {
+                                    chips.clearCheck()
+                                    a.info(a.getString(R.string.eq_title), a.getString(R.string.eq_preset_failed))
+                                }
                             }
                         }
                     })
                 }
+                presetChips = chips
                 ec.addView(chips)
             }
             ec.addView(c.caption(c.getString(R.string.eq_voice_note)), lp(top = c.dp(8)))

@@ -34,6 +34,7 @@ data class AppSettings(
     val floatX: Int = -1,
     val floatY: Int = 300,
     val compatMode: Boolean = false,
+    val simpleGainMode: Boolean = false,
     val notifyProfileChange: Boolean = true,
     val lastPresetId: Long = 0,
     val setupDone: Boolean = false,
@@ -64,6 +65,7 @@ class SettingsStore private constructor(private val context: Context) {
         val floatX = intPreferencesKey("float_x")
         val floatY = intPreferencesKey("float_y")
         val compatMode = booleanPreferencesKey("compat_mode")
+        val simpleGainMode = booleanPreferencesKey("simple_gain_mode")
         val notifyProfileChange = booleanPreferencesKey("notify_profile_change")
         val lastPresetId = longPreferencesKey("last_preset_id")
         val setupDone = booleanPreferencesKey("setup_done")
@@ -112,6 +114,7 @@ class SettingsStore private constructor(private val context: Context) {
         floatX = p[K.floatX] ?: -1,
         floatY = p[K.floatY] ?: 300,
         compatMode = p[K.compatMode] ?: false,
+        simpleGainMode = p[K.simpleGainMode] ?: false,
         notifyProfileChange = p[K.notifyProfileChange] ?: true,
         lastPresetId = p[K.lastPresetId] ?: 0,
         setupDone = p[K.setupDone] ?: false,
@@ -151,7 +154,7 @@ class SettingsStore private constructor(private val context: Context) {
             p[K.language] = n.language; p[K.theme] = n.theme; p[K.safetyLimit] = n.safetyLimit
             p[K.highAccepted] = n.highAccepted; p[K.restoreOnBoot] = n.restoreOnBoot
             p[K.floatingEnabled] = n.floatingEnabled; p[K.floatX] = n.floatX; p[K.floatY] = n.floatY
-            p[K.compatMode] = n.compatMode; p[K.notifyProfileChange] = n.notifyProfileChange
+            p[K.compatMode] = n.compatMode; p[K.simpleGainMode] = n.simpleGainMode; p[K.notifyProfileChange] = n.notifyProfileChange
             p[K.lastPresetId] = n.lastPresetId; p[K.setupDone] = n.setupDone; p[K.enabled] = n.enabled
             p[K.boostPercent] = n.boostPercent; p[K.balance] = n.balance; p[K.voiceBoost] = n.voiceBoost
             p[K.eqLevels] = n.eqLevels; p[K.bassStrength] = n.bassStrength

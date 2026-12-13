@@ -138,10 +138,22 @@ fun Context.slider(from: Float, to: Float, step: Float, value: Float, cd: String
 
 fun Context.toggleGroup(labels: List<String>, selected: Int, onSelect: (Int) -> Unit): MaterialButtonToggleGroup {
     val g = MaterialButtonToggleGroup(this).apply { isSingleSelection = true; isSelectionRequired = true }
+    val checkedBg = ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+        intArrayOf(color(com.google.android.material.R.attr.colorPrimary), color(com.google.android.material.R.attr.colorSurface))
+    )
+    val checkedFg = ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+        intArrayOf(color(com.google.android.material.R.attr.colorOnPrimary), color(com.google.android.material.R.attr.colorOnSurface))
+    )
+    val stroke = ColorStateList.valueOf(color(com.google.android.material.R.attr.colorOutline))
     val ids = labels.mapIndexed { i, l ->
         val b = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             id = View.generateViewId(); text = l; isAllCaps = false; minHeight = dp(48)
             maxLines = 2
+            backgroundTintList = checkedBg
+            setTextColor(checkedFg)
+            strokeColor = stroke
         }
         g.addView(b, LinearLayout.LayoutParams(0, WRAP, 1f))
         b.id

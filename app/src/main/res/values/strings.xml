@@ -307,4 +307,7 @@
     <string name="widget_label">VM Sound Booster</string>
     <string name="widget_desc">Boost on/off and level</string>
     <string name="fgs_reason">Keeps the sound boost effects active on other apps\' audio while the user has boost turned on.</string>
+    <string name="set_simple_gain">Simple boost engine (stable mode)</string>
+    <string name="set_simple_gain_explain">Turn this on if sound cuts out when moving sliders or switching tabs (uses LoudnessEnhancer instead of DynamicsProcessing).</string>
+    <string name="btn_active">Active</string>
 </resources>

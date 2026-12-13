@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
+import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +52,7 @@ data class EqInfo(
  */
 object AudioEngine {
     private const val TAG = "VMSB.Engine"
+    private const val MIN_LIVE_UPDATE_MS = 50L
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Any()
 
@@ -58,7 +60,11 @@ object AudioEngine {
     private val appChains = LinkedHashMap<Int, Pair<EffectChain, String>>()
     private val ownChains = LinkedHashMap<Int, EffectChain>()
     private var params = BoostParams()
+    @Volatile var simpleGainMode = false; private set
     private var rampJob: Job? = null
+    private var throttleJob: Job? = null
+    private var lastLiveApplyMs = 0L
+    private var pendingEqApply = false
     @Volatile private var rampGen = 0L
     private var running = false
     private var capture: CaptureBooster? = null
@@ -72,14 +78,42 @@ object AudioEngine {
     // ---------------- lifecycle ----------------
 
     /** Turn the engine on: try the global output mix first; per-app sessions attach as apps announce them. */
-    fun start(params: BoostParams) = synchronized(lock) {
+    fun start(params: BoostParams, simpleGain: Boolean = this.simpleGainMode) = synchronized(lock) {
         this.params = params
+        this.simpleGainMode = simpleGain
         if (!running) {
             running = true
             lastError = null
-            val g = EffectChain(0)
+            val g = EffectChain(0, preferSimpleGain = simpleGainMode)
             val r = g.create()
             if (r.gainAttached) global = g else { g.release(); lastError = r.error }
+        }
+        applyAllLocked(ramp = false, applyEq = true)
+        refreshStatusLocked()
+    }
+
+    /** Switch between DynamicsProcessing and LoudnessEnhancer safely by restarting active chains if running. */
+    fun setSimpleGainMode(simpleGain: Boolean) = synchronized(lock) {
+        if (this.simpleGainMode == simpleGain) return@synchronized
+        this.simpleGainMode = simpleGain
+        if (!running) return@synchronized
+        val savedOwn = ownChains.keys.toList()
+        val savedApps = appChains.mapValues { it.value.second }
+        rampGen++
+        rampJob?.cancel(); rampJob = null
+        throttleJob?.cancel(); throttleJob = null
+        global?.release(); global = null
+        appChains.values.forEach { it.first.release() }; appChains.clear()
+        ownChains.values.forEach { it.release() }; ownChains.clear()
+        lastError = null
+        val g = EffectChain(0, preferSimpleGain = simpleGainMode)
+        val r = g.create()
+        if (r.gainAttached) global = g else { g.release(); lastError = r.error }
+        savedOwn.forEach { id -> pendingOwn.add(id) }
+        savedApps.forEach { (id, pkg) ->
+            val c = EffectChain(id, preferSimpleGain = simpleGainMode)
+            val ar = c.create()
+            if (ar.gainAttached || ar.equalizer) appChains[id] = c to pkg else c.release()
         }
         applyAllLocked(ramp = false, applyEq = true)
         refreshStatusLocked()
@@ -89,8 +123,9 @@ object AudioEngine {
     fun stop() = synchronized(lock) {
         running = false
         rampGen++
-        rampJob?.cancel()
-        rampJob = null
+        rampJob?.cancel(); rampJob = null
+        throttleJob?.cancel(); throttleJob = null
+        pendingEqApply = false
         global?.release(); global = null
         appChains.values.forEach { it.first.release() }; appChains.clear()
         ownChains.values.forEach { it.release() }
@@ -111,7 +146,36 @@ object AudioEngine {
             newParams.bassStrength != params.bassStrength
         params = newParams
         if (running && (gainChanged || eqBassChanged || pendingOwn.isNotEmpty())) {
-            applyAllLocked(ramp = gainChanged && !instant, applyEq = eqBassChanged)
+            if (instant) {
+                val now = SystemClock.elapsedRealtime()
+                val elapsed = now - lastLiveApplyMs
+                if (eqBassChanged) pendingEqApply = true
+                if (elapsed >= MIN_LIVE_UPDATE_MS) {
+                    lastLiveApplyMs = now
+                    throttleJob?.cancel(); throttleJob = null
+                    val doEq = pendingEqApply
+                    pendingEqApply = false
+                    applyAllLocked(ramp = false, applyEq = doEq)
+                } else if (throttleJob == null || throttleJob?.isActive != true) {
+                    val waitMs = MIN_LIVE_UPDATE_MS - elapsed
+                    throttleJob = scope.launch {
+                        delay(waitMs)
+                        synchronized(lock) {
+                            if (running) {
+                                lastLiveApplyMs = SystemClock.elapsedRealtime()
+                                val doEq = pendingEqApply
+                                pendingEqApply = false
+                                applyAllLocked(ramp = false, applyEq = doEq)
+                            }
+                        }
+                    }
+                }
+            } else {
+                throttleJob?.cancel(); throttleJob = null
+                val doEq = eqBassChanged || pendingEqApply
+                pendingEqApply = false
+                applyAllLocked(ramp = gainChanged, applyEq = doEq)
+            }
         }
         refreshStatusLocked()
     }
@@ -124,7 +188,7 @@ object AudioEngine {
     fun onAppSessionOpened(sessionId: Int, pkg: String?) = synchronized(lock) {
         broadcastsSeen++
         if (sessionId <= 0 || !running || appChains.containsKey(sessionId) || ownChains.containsKey(sessionId)) return@synchronized
-        val c = EffectChain(sessionId)
+        val c = EffectChain(sessionId, preferSimpleGain = simpleGainMode)
         val r = c.create()
         if (r.gainAttached || r.equalizer) {
             appChains[sessionId] = c to (pkg ?: "?")
@@ -145,7 +209,7 @@ object AudioEngine {
         if (sessionId <= 0) return@synchronized
         if (!running) { pendingOwn.add(sessionId); refreshStatusLocked(); return@synchronized }
         if (ownChains.containsKey(sessionId)) return@synchronized
-        val c = EffectChain(sessionId)
+        val c = EffectChain(sessionId, preferSimpleGain = simpleGainMode)
         val r = c.create()
         ownChains[sessionId] = c
         if (!r.gainAttached) lastError = r.error
@@ -166,7 +230,7 @@ object AudioEngine {
         val added = mutableListOf<EffectChain>()
         ids.forEach { id ->
             if (!ownChains.containsKey(id)) {
-                val c = EffectChain(id)
+                val c = EffectChain(id, preferSimpleGain = simpleGainMode)
                 val r = c.create()
                 ownChains[id] = c
                 if (!r.gainAttached && r.error != null) lastError = r.error

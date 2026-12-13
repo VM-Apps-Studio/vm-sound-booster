@@ -82,6 +82,9 @@ class SettingsActivity : BaseActivity() {
         compatRef = compat
         bi.addView(compat, lp(top = dp(8)))
         bi.addView(caption(getString(R.string.set_compat_explain)))
+        val simpleGain = switchRow(getString(R.string.set_simple_gain), s.simpleGainMode) { BoostController.setSimpleGainMode(it) }
+        bi.addView(simpleGain, lp(top = dp(8)))
+        bi.addView(caption(getString(R.string.set_simple_gain_explain)))
         col.addView(bc)
 
         // Permissions help
@@ -137,6 +140,7 @@ class SettingsActivity : BaseActivity() {
             limitText.text = getString(R.string.set_safety_now_fmt, st.safetyLimit, BoostMath.HIGH_MARK_PERCENT)
             restore.setSilently(st.restoreOnBoot)
             compat.setSilently(st.compatMode)
+            simpleGain.setSilently(st.simpleGainMode)
         }
     }
 

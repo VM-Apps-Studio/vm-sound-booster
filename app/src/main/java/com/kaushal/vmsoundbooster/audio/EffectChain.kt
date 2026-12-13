@@ -10,10 +10,15 @@ import android.util.Log
 
 /**
  * The effect chain for ONE audio session: gain + compressor + limiter (DynamicsProcessing, API 28+),
- * or LoudnessEnhancer when DynamicsProcessing is not available, plus Equalizer and BassBoost.
+ * or LoudnessEnhancer when DynamicsProcessing is not available or simple gain mode is chosen,
+ * plus Equalizer and BassBoost.
  * Every create call is guarded; [report] says honestly what really attached.
  */
-class EffectChain(val sessionId: Int, private val priority: Int = PRIORITY) {
+class EffectChain(
+    val sessionId: Int,
+    private val priority: Int = PRIORITY,
+    private val preferSimpleGain: Boolean = false
+) {
 
     data class Report(
         val dynamics: Boolean,
@@ -34,12 +39,15 @@ class EffectChain(val sessionId: Int, private val priority: Int = PRIORITY) {
     private var bass: BassBoost? = null
     private var currentGainMb = Int.MIN_VALUE
     private var currentMode: BalanceMode? = null
+    private var currentEqEnabled: Boolean? = null
+    private var currentBassStrength = Int.MIN_VALUE
+    private var currentBassEnabled: Boolean? = null
     var report: Report = Report(false, false, false, false, false, false, "not created"); private set
     var released = false; private set
 
     fun create(): Report {
         var err: String? = null
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (!preferSimpleGain && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             dp = try { buildDynamics() } catch (t: Throwable) { err = "DynamicsProcessing: ${t.javaClass.simpleName}"; null }
         }
         if (dp == null) {
@@ -47,7 +55,7 @@ class EffectChain(val sessionId: Int, private val priority: Int = PRIORITY) {
                 err = (err?.let { "$it; " } ?: "") + "LoudnessEnhancer: ${t.javaClass.simpleName}"; null
             }
         }
-        eq = try { Equalizer(priority, sessionId).also { it.enabled = true } } catch (t: Throwable) { null }
+        eq = try { Equalizer(priority, sessionId) } catch (t: Throwable) { null }
         bass = try { BassBoost(priority, sessionId) } catch (t: Throwable) { null }
         val control = listOfNotNull<AudioEffect>(dp, le).any { safe { it.hasControl() } == true }
         report = Report(
@@ -55,7 +63,7 @@ class EffectChain(val sessionId: Int, private val priority: Int = PRIORITY) {
             bassStrengthSupported = bass?.let { safe { it.strengthSupported } } == true,
             hasControl = control, error = err
         )
-        Log.i(TAG, "session=$sessionId report=$report")
+        Log.i(TAG, "session=$sessionId simple=$preferSimpleGain report=$report")
         return report
     }
 
@@ -65,8 +73,18 @@ class EffectChain(val sessionId: Int, private val priority: Int = PRIORITY) {
             false, 0, true, 1, false, 0, true
         ).setPreferredFrameDuration(10f).build()
         val p = DynamicsProcessing(priority, sessionId, cfg)
+        // Configure MBC and Limiter stages before enabling to avoid uninitialized DSP states.
+        val spec = BoostMath.dynamicsFor(BalanceMode.BALANCED)
+        p.setMbcBandAllChannelsTo(0, DynamicsProcessing.MbcBand(
+            true, 20_000f, spec.attackMs, spec.releaseMs, spec.compRatio, spec.compThresholdDb,
+            6f, -90f, 1f, 0f, 0f
+        ))
+        p.setLimiterAllChannelsTo(DynamicsProcessing.Limiter(
+            true, true, 0, 1f, 60f, spec.limiterRatio, spec.limiterThresholdDb, 0f
+        ))
         p.setInputGainAllChannelsTo(0f)
         p.enabled = true
+        currentMode = BalanceMode.BALANCED
         return p
     }
 
@@ -77,16 +95,12 @@ class EffectChain(val sessionId: Int, private val priority: Int = PRIORITY) {
         val d = dp
         if (d != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             safe {
-                // Only reconfigure MBC and Limiter stages when BalanceMode actually changes;
-                // hammering setMbcBandAllChannelsTo / setLimiterAllChannelsTo during slider drags
-                // resets DSP state and can mute the audio HAL on many devices.
                 if (mode != currentMode) {
                     val spec = BoostMath.dynamicsFor(mode)
                     d.setMbcBandAllChannelsTo(0, DynamicsProcessing.MbcBand(
                         true, 20_000f, spec.attackMs, spec.releaseMs, spec.compRatio, spec.compThresholdDb,
                         6f, -90f, 1f, 0f, 0f
                     ))
-                    // The limiter is always on, so boosting does not clip.
                     d.setLimiterAllChannelsTo(DynamicsProcessing.Limiter(
                         true, true, 0, 1f, 60f, spec.limiterRatio, spec.limiterThresholdDb, 0f
                     ))
@@ -123,16 +137,36 @@ class EffectChain(val sessionId: Int, private val priority: Int = PRIORITY) {
     }
 
     fun applyEq(levels: List<Int>) {
+        if (released) return
         val e = eq ?: return
-        safe { levels.forEachIndexed { i, mb -> if (i < e.numberOfBands) e.setBandLevel(i.toShort(), mb.toShort()) } }
+        val needOn = levels.any { it != 0 }
+        safe {
+            if (needOn) {
+                levels.forEachIndexed { i, mb -> if (i < e.numberOfBands) e.setBandLevel(i.toShort(), mb.toShort()) }
+            }
+            if (currentEqEnabled != needOn) {
+                e.enabled = needOn
+                currentEqEnabled = needOn
+            }
+        }
     }
 
     fun applyBass(strength: Int) {
+        if (released) return
         val b = bass ?: return
+        val clamped = strength.coerceIn(0, 1000)
+        val needOn = clamped > 0
+        if (clamped == currentBassStrength && needOn == currentBassEnabled) return
         safe {
             if (b.strengthSupported) {
-                b.setStrength(strength.coerceIn(0, 1000).toShort())
-                b.enabled = strength > 0
+                if (clamped != currentBassStrength) {
+                    b.setStrength(clamped.toShort())
+                    currentBassStrength = clamped
+                }
+                if (needOn != currentBassEnabled) {
+                    b.enabled = needOn
+                    currentBassEnabled = needOn
+                }
             }
         }
     }
@@ -144,6 +178,9 @@ class EffectChain(val sessionId: Int, private val priority: Int = PRIORITY) {
         dp = null; le = null; eq = null; bass = null
         currentMode = null
         currentGainMb = Int.MIN_VALUE
+        currentEqEnabled = null
+        currentBassStrength = Int.MIN_VALUE
+        currentBassEnabled = null
     }
 
     private inline fun <T> safe(block: () -> T): T? = try { block() } catch (t: Throwable) { Log.w(TAG, "effect call failed: $t"); null }

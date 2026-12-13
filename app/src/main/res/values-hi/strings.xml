@@ -304,4 +304,7 @@
     <string name="player_video">वीडियो</string>
     <string name="player_audio">ऑडियो</string>
     <string name="widget_desc">बूस्ट चालू/बंद और लेवल</string>
+    <string name="set_simple_gain">सरल बूस्ट इंजन (स्टेबल मोड)</string>
+    <string name="set_simple_gain_explain">यदि स्लाइडर चलाने या टैब बदलने पर आवाज़ बंद हो, तो इसे चालू करें (DynamicsProcessing की जगह LoudnessEnhancer उपयोग करता है)।</string>
+    <string name="btn_active">सक्रिय</string>
 </resources>

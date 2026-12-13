@@ -29,7 +29,7 @@ object BackupCodec {
             .put("language", s.language).put("theme", s.theme).put("safetyLimit", s.safetyLimit)
             .put("highAccepted", s.highAccepted).put("restoreOnBoot", s.restoreOnBoot)
             .put("floatingEnabled", s.floatingEnabled).put("floatX", s.floatX).put("floatY", s.floatY)
-            .put("compatMode", s.compatMode).put("notifyProfileChange", s.notifyProfileChange)
+            .put("compatMode", s.compatMode).put("simpleGainMode", s.simpleGainMode).put("notifyProfileChange", s.notifyProfileChange)
             .put("lastPresetId", s.lastPresetId).put("boostPercent", s.boostPercent).put("balance", s.balance)
             .put("voiceBoost", s.voiceBoost).put("eqLevels", s.eqLevels).put("bassStrength", s.bassStrength)
         val presets = JSONArray()
@@ -64,6 +64,7 @@ object BackupCodec {
             floatingEnabled = sj.optBoolean("floatingEnabled", false),
             floatX = sj.optInt("floatX", -1), floatY = sj.optInt("floatY", 300),
             compatMode = sj.optBoolean("compatMode", false),
+            simpleGainMode = sj.optBoolean("simpleGainMode", false),
             notifyProfileChange = sj.optBoolean("notifyProfileChange", true),
             lastPresetId = sj.optLong("lastPresetId", 0),
             boostPercent = sj.optInt("boostPercent", 0).coerceIn(0, limit),

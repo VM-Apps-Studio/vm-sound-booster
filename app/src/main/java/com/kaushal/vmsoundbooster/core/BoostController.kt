@@ -116,6 +116,7 @@ object BoostController {
 
     fun onRestored() = scope.launch {
         _activePreset.value = repo.db.presets().byId(current.lastPresetId) ?: repo.normalPreset()
+        AudioEngine.setSimpleGainMode(current.simpleGainMode)
         applyEffects(current, instant = true)
     }
 
@@ -267,6 +268,11 @@ object BoostController {
 
     // ---------------- compatibility mode ----------------
 
+    fun setSimpleGainMode(on: Boolean) = scope.launch {
+        repo.settings.update { it.copy(simpleGainMode = on) }
+        AudioEngine.setSimpleGainMode(on)
+    }
+
     fun setCompat(on: Boolean) = scope.launch {
         val s = repo.settings.update { it.copy(compatMode = on) }
         if (!on) { projectionData = null; AudioEngine.setCapture(null) }
@@ -292,7 +298,7 @@ object BoostController {
 
     private fun applyEffects(s: AppSettings, instant: Boolean) {
         if (s.enabled) {
-            if (!AudioEngine.isRunning()) AudioEngine.start(effectiveParams(s)) else AudioEngine.update(effectiveParams(s), instant)
+            if (!AudioEngine.isRunning()) AudioEngine.start(effectiveParams(s), s.simpleGainMode) else AudioEngine.update(effectiveParams(s), instant)
         } else if (AudioEngine.isRunning()) {
             AudioEngine.stop()
         } else {
