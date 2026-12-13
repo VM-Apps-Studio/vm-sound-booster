@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp" android:background="@drawable/widget_bg"
+    android:gravity="center_vertical">
+    <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="14sp" android:textStyle="bold" android:textColor="@color/widget_text" android:maxLines="1" android:ellipsize="end"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/w_percent" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="26sp" android:textColor="@color/widget_text"/>
+        <TextView android:id="@+id/w_state" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="13sp" android:textColor="@color/widget_text" android:maxLines="2"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+        <Button android:id="@+id/w_minus" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+            android:text="−" android:textSize="20sp" android:background="@drawable/widget_btn" android:textColor="@color/on_accent"/>
+        <Button android:id="@+id/w_toggle" android:layout_width="0dp" android:layout_weight="2" android:layout_height="48dp"
+            android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:textSize="14sp"
+            android:background="@drawable/widget_btn" android:textColor="@color/on_accent" android:maxLines="1"/>
+        <Button android:id="@+id/w_plus" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+            android:text="+" android:textSize="20sp" android:background="@drawable/widget_btn" android:textColor="@color/on_accent"/>
+    </LinearLayout>
+</LinearLayout>

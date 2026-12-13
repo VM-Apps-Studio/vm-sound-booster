@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <TextView android:id="@+id/n_title" style="@style/TextAppearance.Compat.Notification.Title"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/n_line" style="@style/TextAppearance.Compat.Notification"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2"/>
+    <Chronometer android:id="@+id/n_timer" style="@style/TextAppearance.Compat.Notification"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
+        <Button android:id="@+id/n_minus" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:textSize="18sp"
+            android:background="@drawable/widget_btn" android:textColor="@color/on_accent"/>
+        <Button android:id="@+id/n_plus" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:textSize="18sp"
+            android:layout_marginStart="4dp" android:background="@drawable/widget_btn" android:textColor="@color/on_accent"/>
+        <Button android:id="@+id/n_toggle" android:layout_width="0dp" android:layout_weight="1.6" android:layout_height="48dp" android:textSize="13sp"
+            android:layout_marginStart="4dp" android:background="@drawable/widget_btn" android:textColor="@color/on_accent" android:maxLines="1"/>
+        <Button android:id="@+id/n_reset" android:layout_width="0dp" android:layout_weight="1.4" android:layout_height="48dp" android:textSize="13sp"
+            android:layout_marginStart="4dp" android:background="@drawable/widget_btn" android:textColor="@color/on_accent" android:maxLines="1"/>
+    </LinearLayout>
+</LinearLayout>

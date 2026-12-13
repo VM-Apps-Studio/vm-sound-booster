@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Design tokens: one warm amber/orange accent, calm neutral surfaces. Light theme. -->
+    <color name="primary">#A04E00</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#FFDCC2</color>
+    <color name="on_primary_container">#341100</color>
+    <color name="secondary">#755845</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_container">#F6DECD</color>
+    <color name="on_secondary_container">#2A170A</color>
+    <color name="background">#FFF8F4</color>
+    <color name="surface">#FFF8F4</color>
+    <color name="surface_container">#F8ECE4</color>
+    <color name="surface_variant">#F2DFD2</color>
+    <color name="on_surface">#211A15</color>
+    <color name="on_surface_variant">#51443B</color>
+    <color name="outline">#84746A</color>
+    <color name="outline_variant">#D6C3B6</color>
+    <color name="error">#BA1A1A</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="error_container">#FFDAD6</color>
+    <color name="on_error_container">#410002</color>
+    <color name="accent">#F28C28</color>
+    <color name="on_accent">#1E1206</color>
+    <color name="surface_overlay">#FFFFFF</color>
+    <color name="on_surface_overlay">#211A15</color>
+    <color name="widget_bg">#F2FFF8F4</color>
+    <color name="widget_text">#211A15</color>
+    <color name="launcher_bg">#1E1612</color>
+</resources>

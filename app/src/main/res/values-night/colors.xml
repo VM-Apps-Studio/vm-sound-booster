@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Real dark theme (own tonal values, not an inversion). -->
+    <color name="primary">#FFB77C</color>
+    <color name="on_primary">#552000</color>
+    <color name="primary_container">#793100</color>
+    <color name="on_primary_container">#FFDCC2</color>
+    <color name="secondary">#E4BFA8</color>
+    <color name="on_secondary">#422B1B</color>
+    <color name="secondary_container">#5A4334</color>
+    <color name="on_secondary_container">#F6DECD</color>
+    <color name="background">#19120D</color>
+    <color name="surface">#19120D</color>
+    <color name="surface_container">#261E19</color>
+    <color name="surface_variant">#51443B</color>
+    <color name="on_surface">#EFE0D7</color>
+    <color name="on_surface_variant">#D6C3B6</color>
+    <color name="outline">#9F8D82</color>
+    <color name="outline_variant">#51443B</color>
+    <color name="error">#FFB4AB</color>
+    <color name="on_error">#690005</color>
+    <color name="error_container">#93000A</color>
+    <color name="on_error_container">#FFDAD6</color>
+    <color name="surface_overlay">#2A211B</color>
+    <color name="on_surface_overlay">#EFE0D7</color>
+    <color name="widget_bg">#F2261E19</color>
+    <color name="widget_text">#EFE0D7</color>
+</resources>

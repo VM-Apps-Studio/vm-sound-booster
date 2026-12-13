@@ -1,0 +1,206 @@
+package com.kaushal.vmsoundbooster.ui
+
+import android.view.View
+import android.widget.CheckBox
+import android.widget.LinearLayout
+import android.widget.PopupMenu
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import com.kaushal.vmsoundbooster.R
+import com.kaushal.vmsoundbooster.audio.AudioEngine
+import com.kaushal.vmsoundbooster.audio.BalanceMode
+import com.kaushal.vmsoundbooster.audio.BoostMath
+import com.kaushal.vmsoundbooster.core.BoostController
+import com.kaushal.vmsoundbooster.data.PresetEntity
+import com.kaushal.vmsoundbooster.data.Repository
+import com.kaushal.vmsoundbooster.util.Lang
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Presets: list, apply, create from current, edit, rename, duplicate, delete (with confirmation). */
+class PresetsPage(private val a: MainActivity) : MainActivity.Page {
+    override val view: View
+    private val list: LinearLayout
+    private val repo = BoostController.repo
+
+    init {
+        val c = a
+        val col = c.column(16, 8)
+        view = col
+        col.addView(c.caption(c.getString(R.string.presets_intro)), lp(bottom = c.dp(8)))
+        col.addView(c.button(c.getString(R.string.btn_new_preset), BtnStyle.FILLED, R.drawable.ic_add) { newPreset() }, lp(bottom = c.dp(12)))
+        list = c.column()
+        col.addView(list)
+        val loading = c.progress()
+        list.addView(loading)
+        with(a) {
+            combine(repo.presets, BoostController.activePreset) { l, p -> l to p }.collectOnStart { (items, active) -> render(items, active) }
+        }
+    }
+
+    private fun render(items: List<PresetEntity>, active: PresetEntity?) {
+        val c = a
+        list.removeAllViews()
+        if (items.isEmpty()) {
+            val (card, inner) = c.card()
+            inner.addView(c.title(c.getString(R.string.presets_empty)))
+            inner.addView(c.button(c.getString(R.string.btn_new_preset), BtnStyle.TONAL) { newPreset() }, lp(top = c.dp(8)))
+            list.addView(card); return
+        }
+        items.forEach { p ->
+            val (card, inner) = c.card()
+            val top = c.row()
+            top.addView(c.title(Lang.presetName(c, p)), lp(0, WRAP, weight = 1f))
+            if (p.id == active?.id) top.addView(c.statusChip(c.getString(R.string.label_active), true))
+            top.addView(c.iconButton(R.drawable.ic_more_vert, c.getString(R.string.cd_preset_menu, Lang.presetName(c, p))) { v -> menu(v, p) })
+            inner.addView(top)
+            inner.addView(c.caption(summary(p)))
+            inner.addView(c.button(c.getString(R.string.btn_apply), if (p.id == active?.id) BtnStyle.OUTLINED else BtnStyle.TONAL) {
+                BoostController.applyPreset(p.id)
+            }, lp(top = c.dp(8)))
+            list.addView(card)
+        }
+    }
+
+    private fun summary(p: PresetEntity): String {
+        val c = a
+        val parts = mutableListOf(
+            c.getString(R.string.percent_label_fmt, p.boostPercent),
+            Lang.balance(c, BalanceMode.parse(p.balance))
+        )
+        if (p.voiceBoost) parts += c.getString(R.string.voice_boost)
+        if (p.bassStrength > 0) parts += c.getString(R.string.bass_fmt, p.bassStrength / 10)
+        if (BoostMath.decodeLevels(p.eqLevels).any { it != 0 }) parts += c.getString(R.string.eq_custom)
+        return parts.joinToString(" · ")
+    }
+
+    private fun menu(anchor: View, p: PresetEntity) {
+        val c = a
+        PopupMenu(c, anchor).apply {
+            menu.add(0, 1, 0, R.string.menu_edit)
+            menu.add(0, 2, 1, R.string.menu_rename)
+            menu.add(0, 3, 2, R.string.menu_duplicate)
+            if (p.defaultKey != Repository.KEY_NORMAL) menu.add(0, 4, 3, R.string.menu_delete)
+            setOnMenuItemClickListener {
+                when (it.itemId) {
+                    1 -> edit(p)
+                    2 -> rename(p)
+                    3 -> duplicate(p)
+                    4 -> delete(p)
+                }
+                true
+            }
+        }.show()
+    }
+
+    private suspend fun nameError(name: String, exceptId: Long): String? = when (repo.checkName(name, exceptId)) {
+        Repository.NameCheck.OK -> null
+        Repository.NameCheck.EMPTY -> a.getString(R.string.err_name_empty)
+        Repository.NameCheck.TOO_LONG -> a.getString(R.string.err_name_long)
+        Repository.NameCheck.DUPLICATE -> a.getString(R.string.err_name_duplicate)
+    }
+
+    private fun newPreset() {
+        a.inputDialog(a.getString(R.string.new_preset_title), a.getString(R.string.preset_name_hint), "",
+            validate = { nameError(it, 0) },
+            onOk = { name ->
+                a.lifecycleScope.launch {
+                    val id = repo.createPreset(name, BoostController.current.params())
+                    BoostController.applyPreset(id)
+                }
+            }, scope = a.lifecycleScope)
+    }
+
+    private fun rename(p: PresetEntity) {
+        a.inputDialog(a.getString(R.string.menu_rename), a.getString(R.string.preset_name_hint), Lang.presetName(a, p),
+            validate = { nameError(it, p.id) },
+            onOk = { name -> a.lifecycleScope.launch { repo.updatePreset(p.copy(name = name)); BoostController.refreshActivePreset() } },
+            scope = a.lifecycleScope)
+    }
+
+    private fun duplicate(p: PresetEntity) {
+        val base = a.getString(R.string.copy_of_fmt, Lang.presetName(a, p)).take(40)
+        a.inputDialog(a.getString(R.string.menu_duplicate), a.getString(R.string.preset_name_hint), base,
+            validate = { nameError(it, 0) },
+            onOk = { name -> a.lifecycleScope.launch { repo.duplicate(p, name) } },
+            scope = a.lifecycleScope)
+    }
+
+    private fun delete(p: PresetEntity) {
+        val c = a
+        val isActive = BoostController.activePreset.value?.id == p.id
+        val msg = if (isActive) c.getString(R.string.delete_active_msg, Lang.presetName(c, p)) else c.getString(R.string.delete_msg, Lang.presetName(c, p))
+        c.confirm(c.getString(R.string.delete_title), msg, c.getString(R.string.menu_delete), destructive = true) {
+            a.lifecycleScope.launch {
+                repo.deletePreset(p.id)
+                BoostController.onPresetDeleted(p.id)
+            }
+        }
+    }
+
+    /** Edit every value of a preset; the same record is updated. */
+    private fun edit(p: PresetEntity) {
+        val c = a
+        a.lifecycleScope.launch {
+            val info = withContext(Dispatchers.Default) { AudioEngine.eqInfo(c) }
+            val limit = BoostController.current.safetyLimit
+            val highOk = BoostController.current.highAccepted
+            val maxAllowed = if (highOk) limit else minOf(limit, BoostMath.HIGH_MARK_PERCENT)
+            val col = c.column(24, 8)
+            val til = TextInputLayout(c).apply { hint = c.getString(R.string.preset_name_hint) }
+            val et = TextInputEditText(til.context).apply { setText(Lang.presetName(c, p)); setSingleLine() }
+            til.addView(et)
+            col.addView(til)
+            val boostLabel = c.text(c.getString(R.string.boost_value_fmt, p.boostPercent.coerceAtMost(maxAllowed)))
+            col.addView(boostLabel, lp(top = c.dp(12)))
+            val boost = c.slider(0f, maxAllowed.toFloat(), 1f, p.boostPercent.coerceAtMost(maxAllowed).toFloat(), c.getString(R.string.cd_boost_slider))
+            boost.addOnChangeListener { _, v, _ -> boostLabel.text = c.getString(R.string.boost_value_fmt, v.toInt()) }
+            col.addView(boost)
+            if (!highOk) col.addView(c.caption(c.getString(R.string.preset_high_note, BoostMath.HIGH_MARK_PERCENT)))
+            val modes = BalanceMode.entries
+            var mode = BalanceMode.parse(p.balance)
+            col.addView(c.text(c.getString(R.string.balance_title)), lp(top = c.dp(12)))
+            col.addView(c.toggleGroup(modes.map { Lang.balance(c, it) }, modes.indexOf(mode)) { mode = modes[it] })
+            var voice = p.voiceBoost
+            col.addView(c.switchRow(c.getString(R.string.voice_boost), voice) { voice = it }, lp(top = c.dp(8)))
+            val bassLabel = c.text(c.getString(R.string.bass_fmt, p.bassStrength / 10))
+            val bass = c.slider(0f, 100f, 1f, p.bassStrength / 10f, c.getString(R.string.cd_bass_slider))
+            bass.addOnChangeListener { _, v, _ -> bassLabel.text = c.getString(R.string.bass_fmt, v.toInt()) }
+            col.addView(bassLabel, lp(top = c.dp(8)))
+            col.addView(bass)
+            if (!info.bassSupported) { bass.isEnabled = false; col.addView(c.caption(c.getString(R.string.not_supported_phone))) }
+            val useEq = CheckBox(c).apply { text = c.getString(R.string.preset_use_current_eq); minHeight = c.dp(48) }
+            col.addView(useEq, lp(top = c.dp(8)))
+            val scroll = android.widget.ScrollView(c).apply { addView(col) }
+            val d = MaterialAlertDialogBuilder(c).setTitle(R.string.menu_edit).setView(scroll)
+                .setPositiveButton(R.string.save, null).setNegativeButton(R.string.cancel, null).create()
+            d.setOnShowListener {
+                d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).onClickOnce {
+                    val name = et.text?.toString().orEmpty()
+                    a.lifecycleScope.launch {
+                        // A built-in preset keeps its translated name unless the user really renamed it.
+                        val unchangedDefault = p.defaultKey != null && p.name.isBlank() && name.trim() == Lang.presetName(c, p)
+                        val err = if (unchangedDefault) null else nameError(name, p.id)
+                        if (err != null) { til.error = err; return@launch }
+                        val updated = p.copy(
+                            name = if (unchangedDefault) "" else name.trim(),
+                            boostPercent = boost.value.toInt(), balance = mode.name, voiceBoost = voice,
+                            bassStrength = if (info.bassSupported) bass.value.toInt() * 10 else p.bassStrength,
+                            eqLevels = if (useEq.isChecked) BoostController.current.eqLevels else p.eqLevels
+                        )
+                        repo.updatePreset(updated)
+                        BoostController.onPresetEdited(updated)
+                        d.dismiss()
+                    }
+                }
+            }
+            d.show()
+        }
+    }
+
+    override fun onShow() {}
+}
