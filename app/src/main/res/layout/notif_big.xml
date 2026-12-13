@@ -12,9 +12,11 @@
             android:background="@drawable/widget_btn" android:textColor="@color/on_accent"/>
         <Button android:id="@+id/n_plus" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:textSize="18sp"
             android:layout_marginStart="4dp" android:background="@drawable/widget_btn" android:textColor="@color/on_accent"/>
-        <Button android:id="@+id/n_toggle" android:layout_width="0dp" android:layout_weight="1.6" android:layout_height="48dp" android:textSize="13sp"
+        <Button android:id="@+id/n_toggle" android:layout_width="0dp" android:layout_weight="1.5" android:layout_height="48dp" android:textSize="12sp"
             android:layout_marginStart="4dp" android:background="@drawable/widget_btn" android:textColor="@color/on_accent" android:maxLines="1"/>
-        <Button android:id="@+id/n_reset" android:layout_width="0dp" android:layout_weight="1.4" android:layout_height="48dp" android:textSize="13sp"
+        <Button android:id="@+id/n_reset" android:layout_width="0dp" android:layout_weight="1.2" android:layout_height="48dp" android:textSize="12sp"
             android:layout_marginStart="4dp" android:background="@drawable/widget_btn" android:textColor="@color/on_accent" android:maxLines="1"/>
+        <Button android:id="@+id/n_exit" android:layout_width="0dp" android:layout_weight="1.2" android:layout_height="48dp" android:textSize="12sp"
+            android:layout_marginStart="4dp" android:background="@drawable/notif_exit_btn" android:textColor="@color/on_error" android:maxLines="1"/>
     </LinearLayout>
 </LinearLayout>

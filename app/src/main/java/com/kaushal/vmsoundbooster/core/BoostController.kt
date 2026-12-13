@@ -187,6 +187,15 @@ object BoostController {
         ensureService()
     }
 
+    /** Completely exit background boost: turn boost off, hide floating dot, cancel timer, stop service. */
+    fun exitApp() = scope.launch {
+        val s = repo.settings.update { it.copy(enabled = false, floatingEnabled = false) }
+        cancelTimerInternal()
+        applyEffects(s, instant = true)
+        BoostService.instance?.stopSelfNow()
+        SurfaceUpdater.refreshAll(app)
+    }
+
     /** After a preset was edited or deleted. */
     fun onPresetDeleted(id: Long) = scope.launch {
         if (_activePreset.value?.id == id || current.lastPresetId == id) {

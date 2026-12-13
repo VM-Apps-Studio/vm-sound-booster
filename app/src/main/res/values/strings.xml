@@ -310,4 +310,7 @@
     <string name="set_simple_gain">Simple boost engine (stable mode)</string>
     <string name="set_simple_gain_explain">Turn this on if sound cuts out when moving sliders or switching tabs (uses LoudnessEnhancer instead of DynamicsProcessing).</string>
     <string name="btn_active">Active</string>
+    <string name="btn_exit_short">Exit</string>
+    <string name="cd_exit_app">Exit Sound Booster</string>
+    <string name="floating_limit_label">Max</string>
 </resources>

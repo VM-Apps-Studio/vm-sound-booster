@@ -307,4 +307,7 @@
     <string name="set_simple_gain">सरल बूस्ट इंजन (स्टेबल मोड)</string>
     <string name="set_simple_gain_explain">यदि स्लाइडर चलाने या टैब बदलने पर आवाज़ बंद हो, तो इसे चालू करें (DynamicsProcessing की जगह LoudnessEnhancer उपयोग करता है)।</string>
     <string name="btn_active">सक्रिय</string>
+    <string name="btn_exit_short">बाहर</string>
+    <string name="cd_exit_app">साउंड बूस्टर बंद करें</string>
+    <string name="floating_limit_label">सीमा</string>
 </resources>

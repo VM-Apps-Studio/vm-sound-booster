@@ -78,6 +78,7 @@ class BoostService : Service() {
             ACTION_PLUS -> BoostController.step(+STEP_NOTIF)
             ACTION_MINUS -> BoostController.step(-STEP_NOTIF)
             ACTION_RESET -> BoostController.resetToNormal()
+            ACTION_EXIT -> BoostController.exitApp()
             ACTION_ON -> BoostController.setEnabled(true)
             ACTION_START_CAPTURE -> main.post { reconcileCapture() }
             else -> {
@@ -92,6 +93,16 @@ class BoostService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (BoostController.needsService()) {
+            startForegroundCompat()
+            refresh()
+        } else {
+            stopSelfNow()
+        }
+        super.onTaskRemoved(rootIntent)
+    }
 
     private fun startForegroundCompat() {
         val n = Notifier.buildStatus(this)
@@ -217,6 +228,7 @@ class BoostService : Service() {
         const val ACTION_PLUS = "com.kaushal.vmsoundbooster.PLUS"
         const val ACTION_MINUS = "com.kaushal.vmsoundbooster.MINUS"
         const val ACTION_RESET = "com.kaushal.vmsoundbooster.RESET"
+        const val ACTION_EXIT = "com.kaushal.vmsoundbooster.EXIT"
         const val ACTION_REFRESH = "com.kaushal.vmsoundbooster.REFRESH"
         const val ACTION_START_CAPTURE = "com.kaushal.vmsoundbooster.START_CAPTURE"
         @Volatile var instance: BoostService? = null; private set
