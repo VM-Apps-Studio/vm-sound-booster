@@ -43,21 +43,94 @@ class SettingsActivity : BaseActivity() {
                 repo.settings.update { it.copy(language = lang) }
                 com.kaushal.vmsoundbooster.service.Notifier.ensureChannels(this@SettingsActivity)
                 com.kaushal.vmsoundbooster.service.SurfaceUpdater.refreshAll(applicationContext)
-                // Restart the screens so every string switches.
-                startActivity(Intent(this@SettingsActivity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
-                startActivity(Intent(this@SettingsActivity, SettingsActivity::class.java))
-                finish()
+                // Update in place with ZERO horizontal slide and preserved scroll position.
+                recreateSilently()
             }
         }, lp(top = dp(8)))
         col.addView(lc)
 
-        // Theme
+        // Theme (UI Engine v2.0: Mode + 6+1 Dynamic Dual-Tone Swatches + AMOLED + Live Preview)
         val (tc, ti) = card()
         ti.addView(title(getString(R.string.set_theme)))
         val themes = listOf("dark", "light", "system")
         ti.addView(toggleGroup(listOf(getString(R.string.theme_dark), getString(R.string.theme_light), getString(R.string.theme_system)), themes.indexOf(s.theme).coerceAtLeast(0)) { i ->
-            lifecycleScope.launch { repo.settings.update { it.copy(theme = themes[i]) }; App.applyTheme(themes[i]) }
+            lifecycleScope.launch { repo.settings.update { it.copy(theme = themes[i]) }; App.applyTheme(themes[i]); recreateSilently() }
         }, lp(top = dp(8)))
+
+        ti.addView(caption(getString(R.string.set_accent_scheme)), lp(top = dp(12)))
+        val swatchRow = row().apply { gravity = android.view.Gravity.CENTER_VERTICAL }
+        ThemeEngine.SCHEMES.forEach { scheme ->
+            val selected = s.accentScheme == scheme.key
+            val swatch = object : android.view.View(this@SettingsActivity) {
+                private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                override fun onDraw(canvas: android.graphics.Canvas) {
+                    val cx = width / 2f
+                    val cy = height / 2f
+                    val r = (minOf(width, height) / 2f) - dp(4).toFloat()
+                    paint.style = android.graphics.Paint.Style.FILL
+                    paint.color = scheme.primaryPreview
+                    val rect = android.graphics.RectF(cx - r, cy - r, cx + r, cy + r)
+                    canvas.drawArc(rect, 90f, 180f, true, paint)
+                    paint.color = scheme.containerPreview
+                    canvas.drawArc(rect, -90f, 180f, true, paint)
+                    if (selected) {
+                        paint.style = android.graphics.Paint.Style.STROKE
+                        paint.strokeWidth = dp(2).toFloat()
+                        paint.color = color(com.google.android.material.R.attr.colorOnSurface)
+                        canvas.drawCircle(cx, cy, r + dp(2).toFloat(), paint)
+                    }
+                }
+            }.apply {
+                contentDescription = getString(scheme.labelRes)
+                setOnClickListener {
+                    if (BoostController.current.accentScheme != scheme.key) {
+                        lifecycleScope.launch {
+                            repo.settings.update { it.copy(accentScheme = scheme.key) }
+                            recreateSilently()
+                        }
+                    }
+                }
+            }
+            swatchRow.addView(swatch, android.widget.LinearLayout.LayoutParams(0, dp(38), 1f))
+        }
+        ti.addView(swatchRow, lp(top = dp(6)))
+
+        val amoledRow = switchRow(getString(R.string.set_amoled), s.amoled) { on ->
+            lifecycleScope.launch {
+                repo.settings.update { it.copy(amoled = on) }
+                recreateSilently()
+            }
+        }
+        ti.addView(amoledRow, lp(top = dp(8)))
+
+        // Compact Live Preview strip
+        val previewBox = android.widget.LinearLayout(this@SettingsActivity).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = dp(14).toFloat()
+                setColor(color(com.google.android.material.R.attr.colorSurfaceVariant))
+            }
+        }
+        previewBox.addView(caption(getString(R.string.set_theme_preview)).apply {
+            setTextColor(color(com.google.android.material.R.attr.colorOnSurface))
+        }, lp(0, WRAP, weight = 1f))
+        previewBox.addView(android.widget.TextView(this@SettingsActivity).apply {
+            text = "80%"
+            textSize = 12f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setTextColor(color(com.google.android.material.R.attr.colorOnPrimary))
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = dp(10).toFloat()
+                setColor(color(com.google.android.material.R.attr.colorPrimary))
+            }
+        }, lp(WRAP, WRAP).apply { marginEnd = dp(8) })
+        previewBox.addView(VmSwitch(this@SettingsActivity, true).apply { isClickable = false }, lp(WRAP, WRAP))
+        ti.addView(previewBox, lp(top = dp(10)))
         col.addView(tc)
 
         // Safety
@@ -76,7 +149,7 @@ class SettingsActivity : BaseActivity() {
         bi.addView(restore)
         bi.addView(caption(getString(R.string.set_restore_explain)))
         bi.addView(button(getString(R.string.btn_battery), BtnStyle.TEXT) { openBatterySettings() }, lp(WRAP, WRAP))
-        var compatRef: com.google.android.material.materialswitch.MaterialSwitch? = null
+        var compatRef: VmSwitchRow? = null
         val compat = switchRow(getString(R.string.set_compat), s.compatMode) { on ->
             if (on) { compatRef?.setSilently(false); startCompatFlow() } else turnCompatOff()
         }

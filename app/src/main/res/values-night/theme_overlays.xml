@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 6 Accent Color Overlays (Dark mode) -->
+    <style name="ThemeOverlay.VMSB.Blue" parent="">
+        <item name="colorPrimary">#A8C7FA</item>
+        <item name="colorOnPrimary">#062E6F</item>
+        <item name="colorPrimaryContainer">#0842A0</item>
+        <item name="colorOnPrimaryContainer">#D3E3FD</item>
+        <item name="colorSecondary">#BDC7DC</item>
+        <item name="colorSecondaryContainer">#3D4758</item>
+        <item name="colorOnSecondaryContainer">#D8E3F8</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Teal" parent="">
+        <item name="colorPrimary">#4CDAD9</item>
+        <item name="colorOnPrimary">#003737</item>
+        <item name="colorPrimaryContainer">#004F4F</item>
+        <item name="colorOnPrimaryContainer">#6FF7F6</item>
+        <item name="colorSecondary">#B0CCCB</item>
+        <item name="colorSecondaryContainer">#324B4B</item>
+        <item name="colorOnSecondaryContainer">#CCE8E7</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Green" parent="">
+        <item name="colorPrimary">#95D790</item>
+        <item name="colorOnPrimary">#00390B</item>
+        <item name="colorPrimaryContainer">#14521A</item>
+        <item name="colorOnPrimaryContainer">#B0F4AA</item>
+        <item name="colorSecondary">#B9CCB4</item>
+        <item name="colorSecondaryContainer">#3B4B38</item>
+        <item name="colorOnSecondaryContainer">#D5E8CF</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Purple" parent="">
+        <item name="colorPrimary">#D0BCFF</item>
+        <item name="colorOnPrimary">#381E72</item>
+        <item name="colorPrimaryContainer">#4F378B</item>
+        <item name="colorOnPrimaryContainer">#EADDFF</item>
+        <item name="colorSecondary">#CCC2DC</item>
+        <item name="colorSecondaryContainer">#4A4458</item>
+        <item name="colorOnSecondaryContainer">#E8DEF8</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Saffron" parent="">
+        <item name="colorPrimary">#FFB77C</item>
+        <item name="colorOnPrimary">#552000</item>
+        <item name="colorPrimaryContainer">#793100</item>
+        <item name="colorOnPrimaryContainer">#FFDCC2</item>
+        <item name="colorSecondary">#E4BFA8</item>
+        <item name="colorSecondaryContainer">#5A4334</item>
+        <item name="colorOnSecondaryContainer">#F6DECD</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Rose" parent="">
+        <item name="colorPrimary">#FFB1C8</item>
+        <item name="colorOnPrimary">#650031</item>
+        <item name="colorPrimaryContainer">#8E0046</item>
+        <item name="colorOnPrimaryContainer">#FFD9E3</item>
+        <item name="colorSecondary">#E3BDC6</item>
+        <item name="colorSecondaryContainer">#5B3F47</item>
+        <item name="colorOnSecondaryContainer">#FFD9E3</item>
+    </style>
+</resources>

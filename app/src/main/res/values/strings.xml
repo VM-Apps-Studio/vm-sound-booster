@@ -332,4 +332,14 @@ No contacts, location or storage permission is used.</string>
     <string name="update_install_perm_title">Allow App Install</string>
     <string name="update_install_perm_msg">Please allow this app to install updates from settings, then tap Check for Updates again.</string>
     <string name="update_open_settings">Open Settings</string>
+    <string name="set_accent_scheme">Accent color</string>
+    <string name="set_amoled">AMOLED Pure Black</string>
+    <string name="set_theme_preview">Live preview</string>
+    <string name="scheme_dynamic">Dynamic</string>
+    <string name="scheme_blue">Blue</string>
+    <string name="scheme_teal">Teal</string>
+    <string name="scheme_green">Green</string>
+    <string name="scheme_purple">Purple</string>
+    <string name="scheme_saffron">Saffron</string>
+    <string name="scheme_rose">Rose</string>
 </resources>

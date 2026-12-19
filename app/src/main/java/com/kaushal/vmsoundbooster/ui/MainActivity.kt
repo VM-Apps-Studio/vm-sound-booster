@@ -23,9 +23,15 @@ class MainActivity : BaseActivity() {
     private lateinit var container: FrameLayout
     private lateinit var nav: BottomNavigationView
     private var current = TAB_HOME
+    private var activeLang = ""
+    private var activeAccent = ""
+    private var activeAmoled = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        activeLang = BoostController.current.language
+        activeAccent = BoostController.current.accentScheme
+        activeAmoled = BoostController.current.amoled
         if (!BoostController.current.setupDone) {
             startActivity(Intent(this, SetupActivity::class.java))
         }
@@ -88,6 +94,12 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        val s = BoostController.current
+        if (s.language != activeLang || s.accentScheme != activeAccent || s.amoled != activeAmoled) {
+            intent.putExtra(EXTRA_TAB, current)
+            recreateSilently()
+            return
+        }
         pages[current]?.onShow()
     }
 

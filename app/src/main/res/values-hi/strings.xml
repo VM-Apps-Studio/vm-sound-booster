@@ -329,4 +329,14 @@
     <string name="update_install_perm_title">इंस्टॉल की अनुमति दें</string>
     <string name="update_install_perm_msg">कृपया सेटिंग्स से इस ऐप को अपडेट इंस्टॉल करने की अनुमति दें, फिर दोबारा अपडेट जाँचें दबाएँ।</string>
     <string name="update_open_settings">सेटिंग्स खोलें</string>
+    <string name="set_accent_scheme">थीम रंग</string>
+    <string name="set_amoled">AMOLED शुद्ध काला</string>
+    <string name="set_theme_preview">लाइव प्रीव्यू</string>
+    <string name="scheme_dynamic">डायनामिक</string>
+    <string name="scheme_blue">नीला</string>
+    <string name="scheme_teal">टील</string>
+    <string name="scheme_green">हरा</string>
+    <string name="scheme_purple">बैंगनी</string>
+    <string name="scheme_saffron">केसरिया</string>
+    <string name="scheme_rose">गुलाबी</string>
 </resources>

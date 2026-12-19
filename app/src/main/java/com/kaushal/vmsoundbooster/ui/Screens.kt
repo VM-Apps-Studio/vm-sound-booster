@@ -169,7 +169,7 @@ class FloatingActivity : BaseActivity() {
     private lateinit var permBtn: View
     private lateinit var notifState: android.widget.TextView
     private lateinit var notifBtn: View
-    private lateinit var floatSwitch: com.google.android.material.materialswitch.MaterialSwitch
+    private lateinit var floatSwitch: VmSwitchRow
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 6 Accent Color Overlays (Light mode) -->
+    <style name="ThemeOverlay.VMSB.Blue" parent="">
+        <item name="colorPrimary">#1A5FB4</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#D6E4FF</item>
+        <item name="colorOnPrimaryContainer">#001B3E</item>
+        <item name="colorSecondary">#545F71</item>
+        <item name="colorSecondaryContainer">#D8E3F8</item>
+        <item name="colorOnSecondaryContainer">#111C2B</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Teal" parent="">
+        <item name="colorPrimary">#006A6A</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#6FF7F6</item>
+        <item name="colorOnPrimaryContainer">#002020</item>
+        <item name="colorSecondary">#4A6363</item>
+        <item name="colorSecondaryContainer">#CCE8E7</item>
+        <item name="colorOnSecondaryContainer">#051F1F</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Green" parent="">
+        <item name="colorPrimary">#2E6C30</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#B0F4AA</item>
+        <item name="colorOnPrimaryContainer">#002204</item>
+        <item name="colorSecondary">#52634F</item>
+        <item name="colorSecondaryContainer">#D5E8CF</item>
+        <item name="colorOnSecondaryContainer">#111F0F</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Purple" parent="">
+        <item name="colorPrimary">#6750A4</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#EADDFF</item>
+        <item name="colorOnPrimaryContainer">#21005D</item>
+        <item name="colorSecondary">#625B71</item>
+        <item name="colorSecondaryContainer">#E8DEF8</item>
+        <item name="colorOnSecondaryContainer">#1D192B</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Saffron" parent="">
+        <item name="colorPrimary">#A04E00</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFDCC2</item>
+        <item name="colorOnPrimaryContainer">#341100</item>
+        <item name="colorSecondary">#755845</item>
+        <item name="colorSecondaryContainer">#F6DECD</item>
+        <item name="colorOnSecondaryContainer">#2A170A</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Rose" parent="">
+        <item name="colorPrimary">#B3265E</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFD9E3</item>
+        <item name="colorOnPrimaryContainer">#3F001A</item>
+        <item name="colorSecondary">#74565F</item>
+        <item name="colorSecondaryContainer">#FFD9E3</item>
+        <item name="colorOnSecondaryContainer">#2B151C</item>
+    </style>
+
+    <style name="ThemeOverlay.VMSB.Amoled" parent="">
+        <item name="android:colorBackground">#000000</item>
+        <item name="colorSurface">#000000</item>
+        <item name="colorSurfaceContainerLowest">#000000</item>
+        <item name="colorSurfaceContainerLow">#0A0A0A</item>
+        <item name="colorSurfaceContainer">#121212</item>
+        <item name="colorSurfaceContainerHigh">#1A1A1A</item>
+        <item name="colorSurfaceContainerHighest">#242424</item>
+        <item name="colorSurfaceVariant">#1F1F1F</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+</resources>

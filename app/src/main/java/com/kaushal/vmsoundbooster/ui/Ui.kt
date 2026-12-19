@@ -20,7 +20,6 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -132,38 +131,8 @@ fun Context.iconButton(@DrawableRes icon: Int, cd: String, debounce: Boolean = t
         if (debounce) onClickOnce(onClick) else setOnClickListener(onClick)
     }
 
-fun MaterialSwitch.applySlimStyle() {
-    val ctx = context
-    val trackColors = ColorStateList(
-        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-        intArrayOf(ctx.color(com.google.android.material.R.attr.colorPrimary), ctx.color(com.google.android.material.R.attr.colorSurfaceVariant))
-    )
-    val thumbColors = ColorStateList(
-        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-        intArrayOf(ctx.color(com.google.android.material.R.attr.colorOnPrimary), ctx.color(com.google.android.material.R.attr.colorOnSurfaceVariant))
-    )
-    trackTintList = trackColors
-    thumbTintList = thumbColors
-    trackDecorationTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
-    switchMinWidth = ctx.dp(44)
-}
-
-fun Context.switchRow(label: CharSequence, checked: Boolean, onChange: (Boolean) -> Unit): MaterialSwitch =
-    MaterialSwitch(this).apply {
-        text = label
-        isChecked = checked
-        minHeight = dp(44)
-        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_VMSB_Body)
-        setTextColor(color(com.google.android.material.R.attr.colorOnSurface))
-        applySlimStyle()
-        setOnCheckedChangeListener { b, v -> if (b.getTag(R.id.tag_silent) != true) onChange(v) }
-    }
-
-/** Set a switch without firing its listener. */
-fun MaterialSwitch.setSilently(v: Boolean) {
-    if (isChecked == v) return
-    setTag(R.id.tag_silent, true); isChecked = v; setTag(R.id.tag_silent, null)
-}
+fun Context.switchRow(label: CharSequence, checked: Boolean, onChange: (Boolean) -> Unit): VmSwitchRow =
+    VmSwitchRow(this, label, checked, onChange)
 
 fun Context.slider(from: Float, to: Float, step: Float, value: Float, cd: String): Slider = Slider(this).apply {
     valueFrom = from; valueTo = to; stepSize = step

@@ -37,9 +37,13 @@ abstract class BaseActivity : AppCompatActivity() {
     private var permCallback: ((Boolean) -> Unit)? = null
     private lateinit var permLauncher: ActivityResultLauncher<String>
     private lateinit var projectionLauncher: ActivityResultLauncher<Intent>
+    protected var pageScroll: ScrollView? = null
+    private var savedScrollY: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeEngine.apply(this)
         super.onCreate(savedInstanceState)
+        savedScrollY = savedInstanceState?.getInt("vmsb_scroll_y", 0) ?: intent.getIntExtra("vmsb_scroll_y", 0)
         permLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
             permCallback?.invoke(ok); permCallback = null
         }
@@ -69,6 +73,8 @@ abstract class BaseActivity : AppCompatActivity() {
         root.addView(bar, lp())
         val content = column(16, 8)
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(content) }
+        pageScroll = scroll
+        if (savedScrollY > 0) { scroll.post { scroll.scrollTo(0, savedScrollY) } }
         root.addView(scroll, lp(h = 0, weight = 1f))
         setContentView(root)
         return content
@@ -132,6 +138,27 @@ abstract class BaseActivity : AppCompatActivity() {
     }
 
     fun turnCompatOff() = BoostController.setCompat(false)
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pageScroll?.let { outState.putInt("vmsb_scroll_y", it.scrollY) }
+    }
+
+    /** Recreate this screen in place with ZERO horizontal slide animation and preserved scroll position. */
+    fun recreateSilently() {
+        val sy = pageScroll?.scrollY ?: 0
+        val next = Intent(intent).apply {
+            setClass(this@BaseActivity, this@BaseActivity::class.java)
+            addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            putExtra("vmsb_scroll_y", sy)
+        }
+        startActivity(next)
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
+        finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
+    }
 
     fun View.gone(g: Boolean) { visibility = if (g) View.GONE else View.VISIBLE }
 }

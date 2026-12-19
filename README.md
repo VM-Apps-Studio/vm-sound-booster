@@ -4,7 +4,7 @@
 No internet permission, no account, no ads. Data stays on the phone only.
 
 - Package id: `com.kaushal.vmsoundbooster`
-- Version: 1.0.10 (versionCode 10)
+- Version: 1.0.11 (versionCode 11)
 - minSdk 26 (Android 8.0), targetSdk 34
 - UI: Kotlin + Android Views (Material 3). Storage: DataStore (settings) + Room (presets, profiles, player list)
 - Player: Media3 ExoPlayer
@@ -31,7 +31,7 @@ No internet permission, no account, no ads. Data stays on the phone only.
 |---|---|---|
 | ऐप का नाम | `app/src/main/res/values/strings.xml` → `app_name` | VM Sound Booster |
 | Package id | `app/build.gradle.kts` → `applicationId` | com.kaushal.vmsoundbooster |
-| Version | `versionName` / `versionCode` | 1.0.10 / 10 |
+| Version | `versionName` / `versionCode` | 1.0.11 / 11 |
 | Icon | `res/drawable/ic_launcher_foreground.xml`, `launcher_bg` रंग | स्पीकर, नारंगी |
 | Splash/मुख्य रंग | `res/values/colors.xml` (`accent`, `primary`) | Amber/Orange |
 

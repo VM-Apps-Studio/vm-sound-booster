@@ -27,6 +27,8 @@ import kotlinx.coroutines.sync.withLock
 data class AppSettings(
     val language: String = "hi",
     val theme: String = "dark",
+    val accentScheme: String = "saffron",
+    val amoled: Boolean = false,
     val safetyLimit: Int = BoostMath.DEFAULT_SAFETY_LIMIT,
     val highAccepted: Boolean = false,
     val restoreOnBoot: Boolean = false,
@@ -58,6 +60,8 @@ class SettingsStore private constructor(private val context: Context) {
     private object K {
         val language = stringPreferencesKey("language")
         val theme = stringPreferencesKey("theme")
+        val accentScheme = stringPreferencesKey("accent_scheme")
+        val amoled = booleanPreferencesKey("amoled")
         val safetyLimit = intPreferencesKey("safety_limit")
         val highAccepted = booleanPreferencesKey("high_accepted")
         val restoreOnBoot = booleanPreferencesKey("restore_on_boot")
@@ -86,7 +90,9 @@ class SettingsStore private constructor(private val context: Context) {
     private val _state = MutableStateFlow(
         AppSettings(
             language = fastPrefs.getString("language", "hi") ?: "hi",
-            theme = fastPrefs.getString("theme", "dark") ?: "dark"
+            theme = fastPrefs.getString("theme", "dark") ?: "dark",
+            accentScheme = fastPrefs.getString("accent_scheme", "saffron") ?: "saffron",
+            amoled = fastPrefs.getBoolean("amoled", false)
         )
     )
     val state: StateFlow<AppSettings> = _state
@@ -107,6 +113,8 @@ class SettingsStore private constructor(private val context: Context) {
     private fun read(p: Preferences) = AppSettings(
         language = p[K.language] ?: "hi",
         theme = p[K.theme] ?: "dark",
+        accentScheme = p[K.accentScheme] ?: "saffron",
+        amoled = p[K.amoled] ?: false,
         safetyLimit = BoostMath.normalizeSafetyLimit(p[K.safetyLimit] ?: BoostMath.DEFAULT_SAFETY_LIMIT),
         highAccepted = p[K.highAccepted] ?: false,
         restoreOnBoot = p[K.restoreOnBoot] ?: false,
@@ -127,7 +135,7 @@ class SettingsStore private constructor(private val context: Context) {
     )
 
     private fun syncFastPrefs(n: AppSettings) {
-        fastPrefs.edit().putString("language", n.language).putString("theme", n.theme).apply()
+        fastPrefs.edit().putString("language", n.language).putString("theme", n.theme).putString("accent_scheme", n.accentScheme).putBoolean("amoled", n.amoled).apply()
     }
 
     /** Updates memory at once (so every surface sees it), then saves to DataStore when [persist] is true. */
@@ -151,7 +159,7 @@ class SettingsStore private constructor(private val context: Context) {
     private suspend fun write(n: AppSettings) {
         syncFastPrefs(n)
         context.dataStore.edit { p ->
-            p[K.language] = n.language; p[K.theme] = n.theme; p[K.safetyLimit] = n.safetyLimit
+            p[K.language] = n.language; p[K.theme] = n.theme; p[K.accentScheme] = n.accentScheme; p[K.amoled] = n.amoled; p[K.safetyLimit] = n.safetyLimit
             p[K.highAccepted] = n.highAccepted; p[K.restoreOnBoot] = n.restoreOnBoot
             p[K.floatingEnabled] = n.floatingEnabled; p[K.floatX] = n.floatX; p[K.floatY] = n.floatY
             p[K.compatMode] = n.compatMode; p[K.simpleGainMode] = n.simpleGainMode; p[K.notifyProfileChange] = n.notifyProfileChange
