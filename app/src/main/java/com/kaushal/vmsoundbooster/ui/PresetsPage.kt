@@ -1,9 +1,13 @@
 package com.kaushal.vmsoundbooster.ui
 
 import android.view.View
-import android.widget.CheckBox
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.widget.LinearLayout
-import android.widget.PopupMenu
+import android.widget.PopupWindow
+import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
@@ -88,21 +92,51 @@ class PresetsPage(private val a: MainActivity) : MainActivity.Page {
 
     private fun menu(anchor: View, p: PresetEntity) {
         val c = a
-        PopupMenu(c, anchor).apply {
-            menu.add(0, 1, 0, R.string.menu_edit)
-            menu.add(0, 2, 1, R.string.menu_rename)
-            menu.add(0, 3, 2, R.string.menu_duplicate)
-            if (p.defaultKey != Repository.KEY_NORMAL) menu.add(0, 4, 3, R.string.menu_delete)
-            setOnMenuItemClickListener {
-                when (it.itemId) {
-                    1 -> edit(p)
-                    2 -> rename(p)
-                    3 -> duplicate(p)
-                    4 -> delete(p)
-                }
-                true
+        val menuWidth = c.dp(224)
+        val edgeMargin = c.dp(12)
+        val box = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(c.dp(6), c.dp(8), c.dp(6), c.dp(8))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = c.dp(18).toFloat()
+                setColor(c.color(com.google.android.material.R.attr.colorSurfaceContainerHighest))
             }
-        }.show()
+            elevation = c.dp(8).toFloat()
+        }
+        val pw = PopupWindow(box, menuWidth, WRAP, true).apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            isOutsideTouchable = true
+            elevation = c.dp(8).toFloat()
+        }
+        fun addItem(labelRes: Int, destructive: Boolean = false, action: () -> Unit) {
+            val tv = TextView(c).apply {
+                text = c.getString(labelRes)
+                textSize = 15f
+                gravity = Gravity.CENTER_VERTICAL
+                minHeight = c.dp(46)
+                setPadding(c.dp(16), c.dp(10), c.dp(16), c.dp(10))
+                setTextColor(c.color(if (destructive) com.google.android.material.R.attr.colorError else com.google.android.material.R.attr.colorOnSurface))
+                val outValue = android.util.TypedValue()
+                c.theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)
+                setBackgroundResource(outValue.resourceId)
+                setOnClickListener { pw.dismiss(); action() }
+            }
+            box.addView(tv, lp(MATCH, WRAP))
+        }
+        addItem(R.string.menu_edit) { edit(p) }
+        addItem(R.string.menu_rename) { rename(p) }
+        addItem(R.string.menu_duplicate) { duplicate(p) }
+        if (p.defaultKey != Repository.KEY_NORMAL) {
+            addItem(R.string.menu_delete, destructive = true) { delete(p) }
+        }
+        // Edge-aligned positioning with fixed 12dp screen-edge margin
+        val loc = IntArray(2)
+        anchor.getLocationOnScreen(loc)
+        val screenW = c.resources.displayMetrics.widthPixels
+        val x = (screenW - menuWidth - edgeMargin).coerceAtLeast(edgeMargin)
+        val y = loc[1] + anchor.height + c.dp(4)
+        pw.showAtLocation(anchor, Gravity.TOP or Gravity.START, x, y)
     }
 
     private suspend fun nameError(name: String, exceptId: Long): String? = when (repo.checkName(name, exceptId)) {
@@ -159,7 +193,14 @@ class PresetsPage(private val a: MainActivity) : MainActivity.Page {
             val highOk = BoostController.current.highAccepted
             val maxAllowed = if (highOk) limit else minOf(limit, BoostMath.HIGH_MARK_PERCENT)
             val col = c.column(24, 8)
-            val til = TextInputLayout(c).apply { hint = c.getString(R.string.preset_name_hint) }
+            val til = TextInputLayout(c).apply {
+                hint = c.getString(R.string.preset_name_hint)
+                boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
+                boxBackgroundColor = c.color(com.google.android.material.R.attr.colorSurfaceVariant)
+                boxStrokeWidth = 0
+                boxStrokeWidthFocused = 0
+                setBoxCornerRadii(c.dp(14).toFloat(), c.dp(14).toFloat(), c.dp(14).toFloat(), c.dp(14).toFloat())
+            }
             val et = TextInputEditText(til.context).apply { setText(Lang.presetName(c, p)); setSingleLine() }
             til.addView(et)
             col.addView(til)
@@ -181,7 +222,7 @@ class PresetsPage(private val a: MainActivity) : MainActivity.Page {
             col.addView(bassLabel, lp(top = c.dp(8)))
             col.addView(bass)
             if (!info.bassSupported) { bass.isEnabled = false; col.addView(c.caption(c.getString(R.string.not_supported_phone))) }
-            val useEq = CheckBox(c).apply { text = c.getString(R.string.preset_use_current_eq); minHeight = c.dp(48) }
+            val useEq = c.switchRow(c.getString(R.string.preset_use_current_eq), false) {}
             col.addView(useEq, lp(top = c.dp(8)))
             val scroll = android.widget.ScrollView(c).apply { addView(col) }
             val d = MaterialAlertDialogBuilder(c).setTitle(R.string.menu_edit).setView(scroll)

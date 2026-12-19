@@ -210,7 +210,15 @@ class SettingsActivity : BaseActivity() {
     /** Strong confirmation: the user must type the confirm word. */
     private fun erase() {
         val word = getString(R.string.erase_word)
-        val til = TextInputLayout(this).apply { hint = getString(R.string.erase_type_fmt, word); setPadding(dp(24), dp(8), dp(24), 0) }
+        val til = TextInputLayout(this).apply {
+            hint = getString(R.string.erase_type_fmt, word)
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
+            boxBackgroundColor = color(com.google.android.material.R.attr.colorSurfaceVariant)
+            boxStrokeWidth = 0
+            boxStrokeWidthFocused = 0
+            setBoxCornerRadii(dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat())
+            setPadding(dp(24), dp(8), dp(24), 0)
+        }
         val et = TextInputEditText(til.context).apply { setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT }
         til.addView(et)
         val d = MaterialAlertDialogBuilder(this).setTitle(R.string.erase_title).setMessage(R.string.erase_msg).setView(til)

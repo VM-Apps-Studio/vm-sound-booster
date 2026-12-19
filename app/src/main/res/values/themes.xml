@@ -11,9 +11,11 @@
         <item name="colorOnSecondaryContainer">@color/on_secondary_container</item>
         <item name="android:colorBackground">@color/background</item>
         <item name="colorSurface">@color/surface</item>
-        <item name="colorSurfaceContainer">@color/surface_container</item>
+        <item name="colorSurfaceContainerLowest">@color/background</item>
         <item name="colorSurfaceContainerLow">@color/surface_container</item>
+        <item name="colorSurfaceContainer">@color/surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/surface_container</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_variant</item>
         <item name="colorSurfaceVariant">@color/surface_variant</item>
         <item name="colorOnSurface">@color/on_surface</item>
         <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
@@ -26,11 +28,33 @@
         <item name="android:statusBarColor">@color/background</item>
         <item name="android:navigationBarColor">@color/surface_container</item>
         <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
     </style>
 
-    <style name="TextAppearance.VMSB.Headline" parent="TextAppearance.Material3.HeadlineSmall" />
-    <style name="TextAppearance.VMSB.Title" parent="TextAppearance.Material3.TitleMedium" />
-    <style name="TextAppearance.VMSB.Body" parent="TextAppearance.Material3.BodyLarge" />
-    <style name="TextAppearance.VMSB.Caption" parent="TextAppearance.Material3.BodyMedium" />
-    <style name="TextAppearance.VMSB.Label" parent="TextAppearance.Material3.LabelLarge" />
+    <!-- Bilingual (EN + HI) Typography Lock: consistent sizes, line heights, no extra font padding -->
+    <style name="TextAppearance.VMSB.Headline" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:lineHeight">28sp</item>
+    </style>
+    <style name="TextAppearance.VMSB.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:lineHeight">22sp</item>
+    </style>
+    <style name="TextAppearance.VMSB.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineHeight">22sp</item>
+    </style>
+    <style name="TextAppearance.VMSB.Caption" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineHeight">19sp</item>
+    </style>
+    <style name="TextAppearance.VMSB.Label" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineHeight">18sp</item>
+    </style>
 </resources>

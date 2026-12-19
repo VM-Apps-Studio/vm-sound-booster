@@ -71,10 +71,9 @@ fun Context.caption(s: CharSequence) = text(s, R.style.TextAppearance_VMSB_Capti
 fun Context.card(): Pair<MaterialCardView, LinearLayout> {
     val inner = column(16, 16)
     val c = MaterialCardView(this).apply {
-        radius = dp(16).toFloat()
+        radius = dp(20).toFloat()
         cardElevation = 0f
-        strokeWidth = dp(1)
-        strokeColor = color(com.google.android.material.R.attr.colorOutlineVariant)
+        strokeWidth = 0
         setCardBackgroundColor(color(com.google.android.material.R.attr.colorSurfaceContainer))
         addView(inner, FrameLayout.LayoutParams(MATCH, WRAP))
         layoutParams = lp(bottom = dp(12))
@@ -88,16 +87,29 @@ fun Context.button(label: CharSequence, style: BtnStyle = BtnStyle.FILLED, @Draw
     val attr = when (style) {
         BtnStyle.FILLED -> com.google.android.material.R.attr.materialButtonStyle
         BtnStyle.TONAL -> com.google.android.material.R.attr.materialButtonStyle
-        BtnStyle.OUTLINED -> com.google.android.material.R.attr.materialButtonOutlinedStyle
+        BtnStyle.OUTLINED -> com.google.android.material.R.attr.materialButtonStyle
         BtnStyle.TEXT -> com.google.android.material.R.attr.borderlessButtonStyle
     }
     return MaterialButton(this, null, attr).apply {
         text = label
         minHeight = dp(48); minimumHeight = dp(48)
         isAllCaps = false
-        if (style == BtnStyle.TONAL) {
-            backgroundTintList = ColorStateList.valueOf(color(com.google.android.material.R.attr.colorSecondaryContainer))
-            setTextColor(color(com.google.android.material.R.attr.colorOnSecondaryContainer))
+        cornerRadius = dp(16)
+        when (style) {
+            BtnStyle.TONAL -> {
+                elevation = 0f
+                stateListAnimator = null
+                backgroundTintList = ColorStateList.valueOf(color(com.google.android.material.R.attr.colorSecondaryContainer))
+                setTextColor(color(com.google.android.material.R.attr.colorOnSecondaryContainer))
+            }
+            BtnStyle.OUTLINED -> {
+                elevation = 0f
+                stateListAnimator = null
+                backgroundTintList = ColorStateList.valueOf(color(com.google.android.material.R.attr.colorSurfaceVariant))
+                setTextColor(color(com.google.android.material.R.attr.colorOnSurface))
+                strokeWidth = 0
+            }
+            else -> {}
         }
         if (icon != 0) { setIconResource(icon); iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START }
         onClickOnce(onClick)
@@ -140,20 +152,22 @@ fun Context.toggleGroup(labels: List<String>, selected: Int, onSelect: (Int) -> 
     val g = MaterialButtonToggleGroup(this).apply { isSingleSelection = true; isSelectionRequired = true }
     val checkedBg = ColorStateList(
         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-        intArrayOf(color(com.google.android.material.R.attr.colorPrimary), color(com.google.android.material.R.attr.colorSurface))
+        intArrayOf(color(com.google.android.material.R.attr.colorPrimary), color(com.google.android.material.R.attr.colorSurfaceVariant))
     )
     val checkedFg = ColorStateList(
         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-        intArrayOf(color(com.google.android.material.R.attr.colorOnPrimary), color(com.google.android.material.R.attr.colorOnSurface))
+        intArrayOf(color(com.google.android.material.R.attr.colorOnPrimary), color(com.google.android.material.R.attr.colorOnSurfaceVariant))
     )
-    val stroke = ColorStateList.valueOf(color(com.google.android.material.R.attr.colorOutline))
     val ids = labels.mapIndexed { i, l ->
-        val b = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+        val b = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonStyle).apply {
             id = View.generateViewId(); text = l; isAllCaps = false; minHeight = dp(48)
             maxLines = 2
+            elevation = 0f
+            stateListAnimator = null
             backgroundTintList = checkedBg
             setTextColor(checkedFg)
-            strokeColor = stroke
+            strokeWidth = 0
+            cornerRadius = dp(14)
         }
         g.addView(b, LinearLayout.LayoutParams(0, WRAP, 1f))
         b.id
@@ -187,7 +201,15 @@ fun Context.info(title: String, message: String) {
 /** Text input dialog with validation; [validate] returns an error message or null. */
 fun Context.inputDialog(title: String, hint: String, initial: String, number: Boolean = false,
                         validate: suspend (String) -> String?, onOk: (String) -> Unit, scope: kotlinx.coroutines.CoroutineScope) {
-    val til = TextInputLayout(this).apply { this.hint = hint; setPadding(dp(16), dp(8), dp(16), 0) }
+    val til = TextInputLayout(this).apply {
+        this.hint = hint
+        boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
+        boxBackgroundColor = color(com.google.android.material.R.attr.colorSurfaceVariant)
+        boxStrokeWidth = 0
+        boxStrokeWidthFocused = 0
+        setBoxCornerRadii(dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat())
+        setPadding(dp(16), dp(8), dp(16), 0)
+    }
     val et = TextInputEditText(til.context).apply {
         setText(initial); setSingleLine()
         inputType = if (number) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES

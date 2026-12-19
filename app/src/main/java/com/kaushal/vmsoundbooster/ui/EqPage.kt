@@ -105,8 +105,7 @@ class EqPage(private val a: MainActivity) : MainActivity.Page {
                         checkedIconTint = ColorStateList.valueOf(c.color(com.google.android.material.R.attr.colorOnPrimary))
                         chipBackgroundColor = chipBg
                         setTextColor(chipFg)
-                        chipStrokeWidth = c.dp(1).toFloat()
-                        chipStrokeColor = ColorStateList.valueOf(c.color(com.google.android.material.R.attr.colorOutline))
+                        chipStrokeWidth = 0f
                         onClickOnce {
                             isChecked = true
                             a.lifecycleScope.launch {
