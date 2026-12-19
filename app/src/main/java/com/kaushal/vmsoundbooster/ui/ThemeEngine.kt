@@ -54,4 +54,37 @@ object ThemeEngine {
             activity.window.navigationBarColor = Color.BLACK
         }
     }
+
+    /** Wraps a Service/Overlay Context with the user's exact active theme, 6+1 Dynamic accent, and AMOLED Pure Black. */
+    fun wrapContext(base: android.content.Context): android.content.Context {
+        val s = BoostController.current
+        val nightMode = when (s.theme) {
+            "light" -> android.content.res.Configuration.UI_MODE_NIGHT_NO
+            "dark" -> android.content.res.Configuration.UI_MODE_NIGHT_YES
+            else -> base.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        }
+        val cfg = android.content.res.Configuration(base.resources.configuration).apply {
+            uiMode = (uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
+        }
+        val themedBase = android.view.ContextThemeWrapper(base.createConfigurationContext(cfg), R.style.Theme_VMSB)
+        val wrapped = if (s.accentScheme == "dynamic" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            DynamicColors.wrapContextIfAvailable(themedBase)
+        } else {
+            val overlay = when (s.accentScheme) {
+                "blue" -> R.style.ThemeOverlay_VMSB_Blue
+                "teal" -> R.style.ThemeOverlay_VMSB_Teal
+                "green" -> R.style.ThemeOverlay_VMSB_Green
+                "purple" -> R.style.ThemeOverlay_VMSB_Purple
+                "rose" -> R.style.ThemeOverlay_VMSB_Rose
+                else -> R.style.ThemeOverlay_VMSB_Saffron
+            }
+            themedBase.theme.applyStyle(overlay, true)
+            themedBase
+        }
+        val isNight = nightMode == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        if (s.amoled && isNight) {
+            wrapped.theme.applyStyle(R.style.ThemeOverlay_VMSB_Amoled, true)
+        }
+        return wrapped
+    }
 }
