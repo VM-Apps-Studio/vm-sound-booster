@@ -139,7 +139,7 @@ class VmSwitchRow(
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        minHeight = context.dp(42)
+        minimumHeight = context.dp(42)
         if (labelView != null) {
             addView(labelView, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = context.dp(12) })
             setOnClickListener { toggle.performClick() }
