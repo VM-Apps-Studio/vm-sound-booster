@@ -174,7 +174,7 @@
     <string name="perm_missing">अनुमति: नहीं मिली</string>
     <string name="notif_title">नोटिफ़िकेशन कंट्रोल</string>
     <string name="notif_explain">बूस्ट चलते समय नोटिफ़िकेशन में लेवल, प्रीसेट और −, +, चालू/बंद, रीसेट बटन दिखते हैं (बड़ा करने के लिए नीचे खींचें).</string>
-    <string name="btn_allow_notifications">नोटिफ़िकेशन की अनुमति दें</string>
+    <string name="btn_allow_notifications">नोटिफ़िकेशन</string>
     <string name="widget_title">होम स्क्रीन विजेट</string>
     <string name="widget_howto">होम स्क्रीन पर खाली जगह देर तक दबाएँ, विजेट टैप करें, VM Sound Booster ढूँढकर बाहर खींचें.</string>
     <string name="tile_title">क्विक सेटिंग टाइल</string>
@@ -223,7 +223,7 @@
     <string name="set_theme">थीम</string>
     <string name="theme_dark">डार्क</string>
     <string name="theme_light">लाइट</string>
-    <string name="theme_system">फ़ोन की सेटिंग</string>
+    <string name="theme_system">सिस्टम</string>
     <string name="set_safety">सुरक्षा सीमा</string>
     <string name="set_safety_now_fmt">अधिकतम बूस्ट: %1$d%%. %2$d%% से ऊपर चेतावनी.</string>
     <string name="set_safety_change">सुरक्षा सीमा बदलें</string>
@@ -237,7 +237,11 @@
     <string name="set_compat">संगतता मोड (Android 10+)</string>
     <string name="set_compat_explain">शुरू में बंद. उन ऐप के लिए जहाँ सामान्य बूस्ट काम न करे. ऑडियो कैप्चर अनुमति चाहिए; थोड़ी देरी और ज़्यादा बैटरी.</string>
     <string name="set_permissions">अनुमति मदद</string>
-    <string name="set_permissions_list">• नोटिफ़िकेशन: बूस्ट कंट्रोल दिखाने के लिए.\n• दूसरे ऐप के ऊपर दिखाएँ: फ्लोटिंग बटन.\n• ऑडियो कैप्चर: सिर्फ़ संगतता मोड के लिए.\n• बैटरी: सख़्त फ़ोन पर बूस्ट चलता रहे.\nइंटरनेट, संपर्क, लोकेशन या स्टोरेज की कोई अनुमति नहीं ली जाती.</string>
+    <string name="set_permissions_list">• नोटिफ़िकेशन: बूस्ट कंट्रोल.
+• दूसरे ऐप के ऊपर दिखाएँ: फ्लोटिंग डॉट.
+• ऑडियो कैप्चर: सिर्फ़ संगतता मोड के लिए.
+• इंटरनेट व इंस्टॉल अनुमति: सिर्फ़ अपडेट जाँचने (Check for Updates) पर.
+संपर्क, लोकेशन या स्टोरेज की कोई अनुमति नहीं ली जाती.</string>
     <string name="btn_app_settings">ऐप सेटिंग खोलें</string>
     <string name="set_backup">मेरे डेटा का बैकअप</string>
     <string name="set_backup_explain">प्रीसेट, ऑटो प्रोफ़ाइल और सेटिंग आपकी चुनी JSON फ़ाइल में सेव होते हैं. यह ऐप की फ़ाइलें नहीं हैं.</string>
@@ -257,11 +261,11 @@
     <string name="restore_replace">बदलें</string>
     <string name="restore_done_fmt">%1$d प्रीसेट और %2$d प्रोफ़ाइल वापस आ गईं.</string>
     <string name="set_privacy">प्राइवेसी</string>
-    <string name="privacy_text">सारा डेटा सिर्फ़ इसी फ़ोन पर रहता है. ऐप के पास इंटरनेट अनुमति नहीं है, कोई अकाउंट, विज्ञापन या एनालिटिक्स नहीं. यह कभी ऑडियो या माइक्रोफ़ोन की आवाज़ रिकॉर्ड या सेव नहीं करता. Android सेटिंग में ऐप का डेटा साफ़ करने पर प्रीसेट और सेटिंग मिट जाएँगे (पहले बैकअप लें).</string>
+    <string name="privacy_text">सभी प्रीसेट और सेटिंग्स सिर्फ़ इसी फ़ोन पर रहते हैं. कोई अकाउंट, विज्ञापन, एनालिटिक्स या ऑडियो रिकॉर्डिंग नहीं. इंटरनेट का उपयोग केवल अपडेट जाँचने पर होता है.</string>
     <string name="set_about">ऐप के बारे में</string>
-    <string name="about_fmt">VM Sound Booster, वर्ज़न %1$s (%2$d). निजी इस्तेमाल के लिए.</string>
+    <string name="about_fmt">VM Sound Booster · v%1$s</string>
     <string name="set_app_files">ऐप की फ़ाइलें डाउनलोड करें</string>
-    <string name="app_files_text">ऐप की फ़ाइलें (Android Studio प्रोजेक्ट ZIP) \"मेरे डेटा का बैकअप\" से अलग हैं. ये उसी चैट से मिलेंगी जहाँ ऐप बना; APK बनाने के लिए अंदर README.md देखें.</string>
+    <string name="app_files_text">सोर्स कोड और रिलीज़ GitHub पर VM-Apps-Studio में उपलब्ध हैं. नए वर्ज़न इंस्टॉल करने के लिए ऊपर अपडेट जाँचें बटन दबाएँ.</string>
     <string name="set_erase">मेरा सारा डेटा मिटाएँ</string>
     <string name="set_erase_explain">सभी प्रीसेट, प्रोफ़ाइल, प्लेयर सूची और सेटिंग मिटा देता है और बूस्ट बंद करता है. वापस नहीं हो सकता.</string>
     <string name="btn_erase">सब मिटाएँ</string>

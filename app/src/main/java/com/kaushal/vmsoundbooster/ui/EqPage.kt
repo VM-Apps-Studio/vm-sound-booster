@@ -86,7 +86,7 @@ class EqPage(private val a: MainActivity) : MainActivity.Page {
             }, lp(top = c.dp(8)))
             if (i.presetNames.isNotEmpty()) {
                 ec.addView(c.text(c.getString(R.string.eq_device_presets)), lp(top = c.dp(12)))
-                val chips = ChipGroup(c).apply { isSingleSelection = true }
+                val chips = ChipGroup(c).apply { isSingleSelection = true; chipSpacingHorizontal = c.dp(6); chipSpacingVertical = c.dp(2) }
                 val chipBg = ColorStateList(
                     arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
                     intArrayOf(c.color(com.google.android.material.R.attr.colorPrimary), c.color(com.google.android.material.R.attr.colorSurfaceVariant))
@@ -99,7 +99,7 @@ class EqPage(private val a: MainActivity) : MainActivity.Page {
                     chips.addView(Chip(c).apply {
                         id = View.generateViewId()
                         text = name
-                        minHeight = c.dp(48)
+                        minHeight = c.dp(36); ensureAccessibleTouchTarget(c.dp(40))
                         isCheckable = true
                         isCheckedIconVisible = true
                         checkedIconTint = ColorStateList.valueOf(c.color(com.google.android.material.R.attr.colorOnPrimary))

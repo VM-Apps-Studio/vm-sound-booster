@@ -17,7 +17,6 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -92,26 +91,34 @@ fun Context.button(label: CharSequence, style: BtnStyle = BtnStyle.FILLED, @Draw
     }
     return MaterialButton(this, null, attr).apply {
         text = label
-        minHeight = dp(48); minimumHeight = dp(48)
+        minHeight = dp(42); minimumHeight = dp(42)
+        insetTop = 0; insetBottom = 0
+        setPadding(dp(14), dp(8), dp(14), dp(8))
         isAllCaps = false
-        cornerRadius = dp(16)
+        maxLines = 1
+        letterSpacing = 0f
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 11, 14, 1, TypedValue.COMPLEX_UNIT_SP)
+        cornerRadius = dp(14)
+        elevation = 0f
+        stateListAnimator = null
         when (style) {
             BtnStyle.TONAL -> {
-                elevation = 0f
-                stateListAnimator = null
                 backgroundTintList = ColorStateList.valueOf(color(com.google.android.material.R.attr.colorSecondaryContainer))
                 setTextColor(color(com.google.android.material.R.attr.colorOnSecondaryContainer))
             }
             BtnStyle.OUTLINED -> {
-                elevation = 0f
-                stateListAnimator = null
                 backgroundTintList = ColorStateList.valueOf(color(com.google.android.material.R.attr.colorSurfaceVariant))
                 setTextColor(color(com.google.android.material.R.attr.colorOnSurface))
                 strokeWidth = 0
             }
             else -> {}
         }
-        if (icon != 0) { setIconResource(icon); iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START }
+        if (icon != 0) {
+            setIconResource(icon)
+            iconSize = dp(18)
+            iconPadding = dp(6)
+            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+        }
         onClickOnce(onClick)
     }
 }
@@ -125,13 +132,30 @@ fun Context.iconButton(@DrawableRes icon: Int, cd: String, debounce: Boolean = t
         if (debounce) onClickOnce(onClick) else setOnClickListener(onClick)
     }
 
+fun MaterialSwitch.applySlimStyle() {
+    val ctx = context
+    val trackColors = ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+        intArrayOf(ctx.color(com.google.android.material.R.attr.colorPrimary), ctx.color(com.google.android.material.R.attr.colorSurfaceVariant))
+    )
+    val thumbColors = ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+        intArrayOf(ctx.color(com.google.android.material.R.attr.colorOnPrimary), ctx.color(com.google.android.material.R.attr.colorOnSurfaceVariant))
+    )
+    trackTintList = trackColors
+    thumbTintList = thumbColors
+    trackDecorationTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+    switchMinWidth = ctx.dp(44)
+}
+
 fun Context.switchRow(label: CharSequence, checked: Boolean, onChange: (Boolean) -> Unit): MaterialSwitch =
     MaterialSwitch(this).apply {
         text = label
         isChecked = checked
-        minHeight = dp(48)
+        minHeight = dp(44)
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_VMSB_Body)
         setTextColor(color(com.google.android.material.R.attr.colorOnSurface))
+        applySlimStyle()
         setOnCheckedChangeListener { b, v -> if (b.getTag(R.id.tag_silent) != true) onChange(v) }
     }
 
@@ -145,43 +169,89 @@ fun Context.slider(from: Float, to: Float, step: Float, value: Float, cd: String
     valueFrom = from; valueTo = to; stepSize = step
     this.value = value.coerceIn(from, to)
     contentDescription = cd
-    minimumHeight = dp(48)
+    minimumHeight = dp(44)
+    isTickVisible = false
+    trackHeight = dp(6)
+    thumbRadius = dp(10)
+    haloRadius = dp(16)
 }
 
-fun Context.toggleGroup(labels: List<String>, selected: Int, onSelect: (Int) -> Unit): MaterialButtonToggleGroup {
-    val g = MaterialButtonToggleGroup(this).apply { isSingleSelection = true; isSelectionRequired = true }
-    val checkedBg = ColorStateList(
-        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-        intArrayOf(color(com.google.android.material.R.attr.colorPrimary), color(com.google.android.material.R.attr.colorSurfaceVariant))
-    )
-    val checkedFg = ColorStateList(
-        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-        intArrayOf(color(com.google.android.material.R.attr.colorOnPrimary), color(com.google.android.material.R.attr.colorOnSurfaceVariant))
-    )
-    val ids = labels.mapIndexed { i, l ->
-        val b = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonStyle).apply {
-            id = View.generateViewId(); text = l; isAllCaps = false; minHeight = dp(48)
-            maxLines = 2
-            elevation = 0f
-            stateListAnimator = null
-            backgroundTintList = checkedBg
-            setTextColor(checkedFg)
-            strokeWidth = 0
-            cornerRadius = dp(14)
+fun Context.toggleGroup(labels: List<String>, selected: Int, onSelect: (Int) -> Unit): LinearLayout {
+    val container = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(4), dp(4), dp(4), dp(4))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = dp(14).toFloat()
+            setColor(color(com.google.android.material.R.attr.colorSurfaceVariant))
         }
-        g.addView(b, LinearLayout.LayoutParams(0, WRAP, 1f))
-        b.id
     }
-    if (selected in ids.indices) g.check(ids[selected])
-    g.addOnButtonCheckedListener { grp, id, checked -> if (checked && grp.getTag(R.id.tag_silent) != true) onSelect(ids.indexOf(id)) }
-    g.tag = ids
-    return g
+    val activeBg = color(com.google.android.material.R.attr.colorPrimary)
+    val activeFg = color(com.google.android.material.R.attr.colorOnPrimary)
+    val inactiveFg = color(com.google.android.material.R.attr.colorOnSurfaceVariant)
+    val pills = mutableListOf<TextView>()
+
+    fun applySelected(idx: Int) {
+        pills.forEachIndexed { i, tv ->
+            val on = i == idx
+            tv.background = if (on) android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = dp(11).toFloat()
+                setColor(activeBg)
+            } else null
+            tv.setTextColor(if (on) activeFg else inactiveFg)
+            tv.typeface = if (on) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+            tv.isSelected = on
+        }
+        container.setTag(R.id.tag_silent, idx)
+    }
+
+    labels.forEachIndexed { i, l ->
+        val tv = TextView(this).apply {
+            text = l
+            gravity = Gravity.CENTER
+            maxLines = 1
+            minHeight = dp(38)
+            setPadding(dp(6), dp(6), dp(6), dp(6))
+            includeFontPadding = false
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, TypedValue.COMPLEX_UNIT_SP)
+            setOnClickListener {
+                val prev = container.getTag(R.id.tag_silent) as? Int ?: -1
+                if (prev != i) {
+                    applySelected(i)
+                    onSelect(i)
+                }
+            }
+        }
+        pills += tv
+        container.addView(tv, LinearLayout.LayoutParams(0, WRAP, 1f))
+    }
+    container.tag = pills
+    applySelected(selected.coerceIn(0, (labels.size - 1).coerceAtLeast(0)))
+    return container
 }
 
 @Suppress("UNCHECKED_CAST")
-fun MaterialButtonToggleGroup.selectIndex(i: Int) {
-    val ids = tag as? List<Int> ?: return
-    if (i in ids.indices && checkedButtonId != ids[i]) { setTag(R.id.tag_silent, true); check(ids[i]); setTag(R.id.tag_silent, null) }
+fun LinearLayout.selectIndex(i: Int) {
+    val pills = tag as? List<TextView> ?: return
+    val prev = getTag(R.id.tag_silent) as? Int ?: -1
+    if (i !in pills.indices || prev == i) return
+    val activeBg = context.color(com.google.android.material.R.attr.colorPrimary)
+    val activeFg = context.color(com.google.android.material.R.attr.colorOnPrimary)
+    val inactiveFg = context.color(com.google.android.material.R.attr.colorOnSurfaceVariant)
+    pills.forEachIndexed { idx, tv ->
+        val on = idx == i
+        tv.background = if (on) android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = context.dp(11).toFloat()
+            setColor(activeBg)
+        } else null
+        tv.setTextColor(if (on) activeFg else inactiveFg)
+        tv.typeface = if (on) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+        tv.isSelected = on
+    }
+    setTag(R.id.tag_silent, i)
 }
 
 fun Context.progress(): ProgressBar = ProgressBar(this).apply { isIndeterminate = true }

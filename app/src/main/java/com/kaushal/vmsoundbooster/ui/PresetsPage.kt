@@ -59,21 +59,25 @@ class PresetsPage(private val a: MainActivity) : MainActivity.Page {
             val isActive = p.id == active?.id
             val (card, inner) = c.card()
             if (isActive) {
-                card.strokeWidth = c.dp(2)
-                card.strokeColor = c.color(com.google.android.material.R.attr.colorPrimary)
+                card.setCardBackgroundColor(c.color(com.google.android.material.R.attr.colorPrimaryContainer))
             }
-            val top = c.row()
-            top.addView(c.title(Lang.presetName(c, p)), lp(0, WRAP, weight = 1f))
-            if (isActive) top.addView(c.statusChip(c.getString(R.string.label_active), true))
-            top.addView(c.iconButton(R.drawable.ic_more_vert, c.getString(R.string.cd_preset_menu, Lang.presetName(c, p))) { v -> menu(v, p) })
-            inner.addView(top)
-            inner.addView(c.caption(summary(p)))
-            inner.addView(c.button(
+            val rowMain = c.row()
+            val textCol = c.column()
+            textCol.addView(c.title(Lang.presetName(c, p)).apply {
+                if (isActive) setTextColor(c.color(com.google.android.material.R.attr.colorOnPrimaryContainer))
+            })
+            textCol.addView(c.caption(summary(p)).apply {
+                if (isActive) setTextColor(c.color(com.google.android.material.R.attr.colorOnPrimaryContainer))
+            }, lp(top = c.dp(2)))
+            rowMain.addView(textCol, lp(0, WRAP, weight = 1f).apply { marginEnd = c.dp(8) })
+            rowMain.addView(c.button(
                 c.getString(if (isActive) R.string.btn_active else R.string.btn_apply),
                 if (isActive) BtnStyle.FILLED else BtnStyle.OUTLINED
             ) {
                 BoostController.applyPreset(p.id)
-            }, lp(top = c.dp(8)))
+            }, lp(WRAP, WRAP))
+            rowMain.addView(c.iconButton(R.drawable.ic_more_vert, c.getString(R.string.cd_preset_menu, Lang.presetName(c, p))) { v -> menu(v, p) })
+            inner.addView(rowMain)
             list.addView(card)
         }
     }

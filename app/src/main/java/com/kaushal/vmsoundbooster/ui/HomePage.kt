@@ -36,7 +36,7 @@ class HomePage(private val a: MainActivity) : MainActivity.Page {
         topRow.addView(big, lp(0, WRAP, weight = 1f))
         val sw = c.switchRow("", false) { on ->
             if (on) a.requestNotifications { BoostController.setEnabled(true) } else BoostController.setEnabled(false)
-        }.apply { contentDescription = c.getString(R.string.cd_boost_switch); scaleX = 1.2f; scaleY = 1.2f }
+        }.apply { contentDescription = c.getString(R.string.cd_boost_switch) }
         topRow.addView(sw)
         sc.addView(topRow)
         val stateWord = c.statusChip("", null)
@@ -108,15 +108,16 @@ class HomePage(private val a: MainActivity) : MainActivity.Page {
         val (ptCard, ptc) = c.card()
         val presetLine = c.text("")
         ptc.addView(presetLine)
-        ptc.addView(c.button(c.getString(R.string.btn_change_preset), BtnStyle.OUTLINED) { a.selectTab(MainActivity.TAB_PRESETS) }, lp(top = c.dp(8)))
-        val timerLine = c.text("")
-        ptc.addView(timerLine, lp(top = c.dp(16)))
-        val timerBtns = c.row()
+        val timerLine = c.caption("")
+        ptc.addView(timerLine, lp(top = c.dp(4)))
+        val quickRow = c.row()
+        val changePresetBtn = c.button(c.getString(R.string.btn_change_preset), BtnStyle.OUTLINED) { a.selectTab(MainActivity.TAB_PRESETS) }
         val timerOpen = c.button(c.getString(R.string.btn_timer), BtnStyle.OUTLINED) { a.startActivity(Intent(a, TimerActivity::class.java)) }
+        quickRow.addView(changePresetBtn, lp(0, WRAP, weight = 1f).apply { marginEnd = c.dp(8) })
+        quickRow.addView(timerOpen, lp(0, WRAP, weight = 1f))
+        ptc.addView(quickRow, lp(top = c.dp(10)))
         val timerCancel = c.button(c.getString(R.string.btn_cancel_timer), BtnStyle.TEXT) { BoostController.cancelTimer() }
-        timerBtns.addView(timerOpen, lp(0, WRAP, weight = 1f))
-        timerBtns.addView(timerCancel, lp(0, WRAP, weight = 1f))
-        ptc.addView(timerBtns, lp(top = c.dp(8)))
+        ptc.addView(timerCancel, lp(WRAP, WRAP, top = c.dp(2)))
         col.addView(ptCard)
 
         // ---- reset + safety ----

@@ -122,7 +122,7 @@ class SettingsActivity : BaseActivity() {
         ai.addView(title(getString(R.string.set_privacy)))
         ai.addView(text(getString(R.string.privacy_text)), lp(top = dp(4)))
         ai.addView(title(getString(R.string.set_about)), lp(top = dp(12)))
-        ai.addView(text(getString(R.string.about_fmt, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)), lp(top = dp(4)))
+        ai.addView(text(getString(R.string.about_fmt, BuildConfig.VERSION_NAME)), lp(top = dp(4)))
         ai.addView(title(getString(R.string.set_app_files)), lp(top = dp(12)))
         ai.addView(text(getString(R.string.app_files_text)), lp(top = dp(4)))
         col.addView(ac)
