@@ -31,9 +31,9 @@ class ResourcesTest {
         assertTrue("Unknown string ids: $missing", missing.isEmpty())
     }
 
-    @Test fun noInternetPermission() {
+    @Test fun updaterPermissionsDeclared() {
         val m = File(root(), "src/main/AndroidManifest.xml").readText()
-        assertFalse(Regex("uses-permission android:name=\"android.permission.INTERNET\" />").containsMatchIn(m))
-        assertTrue(m.contains("android.permission.INTERNET\" tools:node=\"remove\""))
+        assertTrue(m.contains("android.permission.INTERNET"))
+        assertTrue(m.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
     }
 }

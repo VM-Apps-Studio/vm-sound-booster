@@ -1,0 +1,127 @@
+name: Publish Release (In-App Update)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_notes:
+        description: "Release notes shown in the in-app update dialog (optional)"
+        required: false
+        default: "Bug fixes and improvements."
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      APP_KEY: vm-sound-booster
+      RELEASES_REPO: VM-Apps-Studio/vm-app-releases
+      HAS_KEY: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Read app version
+        id: ver
+        run: |
+          VC=$(grep -E '^\s*versionCode\s*=' app/build.gradle.kts | head -n1 | grep -oE '[0-9]+')
+          VN=$(grep -E '^\s*versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "version_code=$VC" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VN" >> "$GITHUB_OUTPUT"
+          echo "tag=${APP_KEY}-v${VN}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=${APP_KEY}-v${VN}.apk" >> "$GITHUB_OUTPUT"
+          echo "Detected versionCode=$VC versionName=$VN"
+
+      - name: Build APK
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then
+            echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+            RELEASE_STORE_FILE="$RUNNER_TEMP/release.jks" ./gradlew --no-daemon :app:assembleRelease
+            SRC_APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
+          else
+            ./gradlew --no-daemon :app:assembleDebug
+            SRC_APK="app/build/outputs/apk/debug/app-debug.apk"
+          fi
+          cp "$SRC_APK" "$RUNNER_TEMP/${{ steps.ver.outputs.apk_name }}"
+
+      - name: Publish APK & update shared versions.json
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          APK_NAME: ${{ steps.ver.outputs.apk_name }}
+          VERSION_CODE: ${{ steps.ver.outputs.version_code }}
+          VERSION_NAME: ${{ steps.ver.outputs.version_name }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::RELEASES_TOKEN secret is not set in this repository."
+            exit 1
+          fi
+          APK_PATH="$RUNNER_TEMP/$APK_NAME"
+
+          # Create release if missing, or replace APK asset if tag already exists
+          if gh release view "$TAG" -R "$RELEASES_REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" -R "$RELEASES_REPO" --clobber
+          else
+            gh release create "$TAG" "$APK_PATH" -R "$RELEASES_REPO" \
+              --title "VM Sound Booster v$VERSION_NAME" \
+              --notes "$RELEASE_NOTES"
+          fi
+
+          APK_URL="https://github.com/${RELEASES_REPO}/releases/download/${TAG}/${APK_NAME}"
+
+          # Clone shared releases repo and safely update only this app's key in versions.json
+          WORKDIR="$RUNNER_TEMP/vm-app-releases"
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${RELEASES_REPO}.git" "$WORKDIR"
+          cd "$WORKDIR"
+
+          export APK_URL
+          python3 - << 'PY'
+          import json, os
+
+          path = "versions.json"
+          data = {}
+          if os.path.exists(path):
+              with open(path, "r", encoding="utf-8") as f:
+                  raw = f.read().strip()
+                  if raw:
+                      data = json.loads(raw)
+
+          key = os.environ["APP_KEY"]
+          data[key] = {
+              "versionCode": int(os.environ["VERSION_CODE"]),
+              "versionName": os.environ["VERSION_NAME"],
+              "apkUrl": os.environ["APK_URL"],
+              "releaseNotes": os.environ.get("RELEASE_NOTES", "").strip()
+          }
+
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add versions.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): update ${APP_KEY} to v${VERSION_NAME} (${VERSION_CODE})"
+            git push origin main
+          fi

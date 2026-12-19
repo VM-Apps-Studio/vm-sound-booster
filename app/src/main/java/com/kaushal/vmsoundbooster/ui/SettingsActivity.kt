@@ -18,6 +18,7 @@ import com.kaushal.vmsoundbooster.core.BoostController
 import com.kaushal.vmsoundbooster.data.BackupCodec
 import com.kaushal.vmsoundbooster.data.BackupData
 import com.kaushal.vmsoundbooster.data.BackupException
+import com.kaushal.vmsoundbooster.util.AppUpdateChecker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -113,6 +114,7 @@ class SettingsActivity : BaseActivity() {
         val (oc, oi) = card()
         oi.addView(button(getString(R.string.screen_diagnostics), BtnStyle.OUTLINED) { startActivity(Intent(this, DiagnosticsActivity::class.java)) })
         oi.addView(button(getString(R.string.screen_setup), BtnStyle.OUTLINED) { startActivity(Intent(this, SetupActivity::class.java)) }, lp(top = dp(8)))
+        oi.addView(button(getString(R.string.btn_check_updates), BtnStyle.OUTLINED) { AppUpdateChecker.checkAndPrompt(this) }, lp(top = dp(8)))
         col.addView(oc)
 
         // Privacy + about + app files

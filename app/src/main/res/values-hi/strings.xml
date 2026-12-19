@@ -310,4 +310,19 @@
     <string name="btn_exit_short">बाहर</string>
     <string name="cd_exit_app">साउंड बूस्टर बंद करें</string>
     <string name="floating_limit_label">सीमा</string>
+    <string name="btn_check_updates">अपडेट जाँचें (Check for Updates)</string>
+    <string name="update_title">ऐप अपडेट</string>
+    <string name="update_checking">अपडेट जाँचा जा रहा है…</string>
+    <string name="update_up_to_date_fmt">आपका ऐप पहले से नवीनतम वर्ज़न (%1$s) पर है।</string>
+    <string name="update_check_failed_fmt">अपडेट जाँचा नहीं जा सका। %1$s</string>
+    <string name="update_available_title">नया अपडेट उपलब्ध है</string>
+    <string name="update_available_msg_fmt">मौजूदा वर्ज़न: %1$s\nनया वर्ज़न: %2$s</string>
+    <string name="update_download_install">डाउनलोड व इंस्टॉल करें</string>
+    <string name="update_later">बाद में</string>
+    <string name="update_downloading_title">अपडेट डाउनलोड हो रहा है</string>
+    <string name="update_downloading_msg_fmt">वर्ज़न %1$s डाउनलोड हो रहा है…</string>
+    <string name="update_download_failed_fmt">डाउनलोड विफल रहा। %1$s</string>
+    <string name="update_install_perm_title">इंस्टॉल की अनुमति दें</string>
+    <string name="update_install_perm_msg">कृपया सेटिंग्स से इस ऐप को अपडेट इंस्टॉल करने की अनुमति दें, फिर दोबारा अपडेट जाँचें दबाएँ।</string>
+    <string name="update_open_settings">सेटिंग्स खोलें</string>
 </resources>

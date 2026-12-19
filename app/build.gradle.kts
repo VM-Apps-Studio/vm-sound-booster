@@ -83,7 +83,7 @@ tasks.withType<Test>().configureEach {
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
 
-// Fails the build if the FINAL merged manifest (app + all libraries) requests INTERNET or storage permissions.
+// Fails the build if the FINAL merged manifest (app + all libraries) requests unauthorized network-state or storage permissions.
 val verifyMergedManifest by tasks.registering {
     doLast {
         val manifests = fileTree(layout.buildDirectory.dir("intermediates")) {
@@ -91,7 +91,7 @@ val verifyMergedManifest by tasks.registering {
         }.files
         check(manifests.isNotEmpty()) { "No merged manifest found" }
         val forbidden = listOf(
-            "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.ACCESS_NETWORK_STATE",
             "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE",
             "android.permission.MANAGE_EXTERNAL_STORAGE", "android.permission.READ_MEDIA_AUDIO",
             "android.permission.READ_MEDIA_VIDEO"
