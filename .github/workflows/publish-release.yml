@@ -1,6 +1,8 @@
 name: Publish Release (In-App Update)
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       release_notes:
@@ -69,7 +71,7 @@ jobs:
           APK_NAME: ${{ steps.ver.outputs.apk_name }}
           VERSION_CODE: ${{ steps.ver.outputs.version_code }}
           VERSION_NAME: ${{ steps.ver.outputs.version_name }}
-          RELEASE_NOTES: ${{ inputs.release_notes }}
+          RELEASE_NOTES: ${{ inputs.release_notes || 'Bug fixes and improvements.' }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
             echo "::error::RELEASES_TOKEN secret is not set in this repository."
